@@ -1,0 +1,3643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Viewport mobile-first dengan dukungan safe-area untuk iOS & Android -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KLARIN — EventLoad Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Modular SDK v11.6.1 (Auth + Firestore) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    window.__KLARIN_FIREBASE__ = {
+      initializeApp,
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged,
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+    };
+
+    if (typeof window.__onKlarinFirebaseReady === 'function') {
+      window.__onKlarinFirebaseReady();
+    }
+  </script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            navy: { 900: '#0F223D', 800: '#162E4E', 700: '#1E3C66' },
+            emeraldBrand: { 500: '#10B981', 600: '#059669' },
+            canvas: '#F4F6F9',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0F223D;
+      color: #0F172A;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .progress-ring {
+      transition: stroke-dashoffset 0.35s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center sm:p-3 bg-[#0F223D]">
+  <div id="app-shell" class="w-full max-w-[440px] min-h-screen sm:min-h-[820px] sm:h-[92vh] sm:max-h-[900px] bg-[#0F223D] sm:rounded-[34px] shadow-2xl border border-white/10 flex flex-col overflow-hidden relative">
+    <main id="main-scroll" class="flex-1 overflow-y-auto overflow-x-hidden pb-24">
+
+      <!-- =====================================================================
+           LAYAR 1: LOGIN GOOGLE (ID/EN) + WAVE HERO + KARTU MASUK
+           ===================================================================== -->
+      <section id="screen-1" class="min-h-full flex flex-col bg-[#F4F6F9] text-slate-900">
+        <!-- Bagian Atas Biru Tua (#0F223D) dengan Aksen Hijau & Gelombang ke Canvas Terang -->
+        <div class="relative bg-[#0F223D] text-white px-4 pt-4 pb-14 overflow-hidden">
+          <!-- Dekorasi Cahaya Emerald Halus di Sudut -->
+          <div class="pointer-events-none absolute -right-12 -bottom-10 w-44 h-44 rounded-full bg-emerald-500/20 blur-xl"></div>
+
+          <!-- Bar Atas: Brand + Switcher ID | EN + Roda Bergerigi Setting Cloud -->
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold tracking-wider uppercase text-white truncate">
+              KLARIN • EVENTLOAD TRACKER
+            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="inline-flex rounded-xl bg-white/10 p-0.5 border border-white/15" role="group" aria-label="Language Switcher">
+                <button
+                  id="btn-lang-id"
+                  type="button"
+                  data-lang="id"
+                  class="lang-btn min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-[#0F223D] transition"
+                >
+                  ID
+                </button>
+                <button
+                  id="btn-lang-en"
+                  type="button"
+                  data-lang="en"
+                  class="lang-btn min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-blue-100 hover:text-white transition"
+                >
+                  EN
+                </button>
+              </div>
+              <button
+                id="btn-open-cloud"
+                type="button"
+                title="Setting Cloud"
+                aria-label="Setting Cloud"
+                class="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition"
+              >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Logo Utama KLARIN + Tagline -->
+          <div class="relative z-10 flex flex-col items-center justify-center text-center pt-3 pb-1">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="296 372 656 504"
+              role="img"
+              aria-labelledby="logo-title"
+              class="w-36 h-auto mx-auto select-none"
+            >
+              <title id="logo-title">KLARIN logo</title>
+              <g fill="#FFFFFF">
+                <path d="M468.3 391.5H557V490.5L530.8 522.5V417.7H494V568L468.3 599.5Z"/>
+                <path d="M468.3 691.5V675C468.3 651 475.5 628.5 489.5 611L650 412.7C661.8 398.1 678 391.5 696 391.5H779.5L758 417.7H675C622.2 417.7 668.2 430.5 512.4 622.3C499.9 638 494 653.8 494 673V691.5Z"/>
+                <path d="M675.2 557.5L779.5 691.5H696.5C679.4 691.5 665 684.3 654 671.5L618.5 627.5L635 606.5L670.5 652.2C677.8 661.2 686.4 665 696.5 665H726.5L658.5 577.9Z"/>
+                <path d="M315.8 756.5H335.8V806L386 756.5H412L366.4 800.8L414.5 856H389.5L352.3 812.6L335.8 829V856H315.8Z"/>
+                <path d="M434.3 756.5H454.5V839H512.5V856H434.3Z"/>
+                <path d="M573.4 756.5H594.3L642 856H620.4L609.8 833.8H572.6L579.8 817.7H603L583.5 776.5L547 856H526.2Z"/>
+                <path d="M662.2 756.5H715.5C739.7 756.5 753.9 770.1 753.9 788.9C753.9 804.7 744.3 816.4 728 820.2L757 856H733.2L706 822.6H682V856H662.2V806.2H714.8C727 806.2 734 799.6 734 789.7C734 779.7 727 773.2 714.8 773.2H662.2Z"/>
+                <path d="M782.2 756.5H802.5V856H782.2Z"/>
+                <path d="M833.5 756.5H853L912 826.5V756.5H932V856H912.1L853.7 785.5V856H833.5Z"/>
+              </g>
+              <path fill="#11B67E" d="M725.5 417.7H758L566.2 655.3C559.4 664.1 556.8 674.4 556.8 684.8V691.5H531.2V685C531.2 667.7 536.7 650.5 548.3 636Z"/>
+            </svg>
+            <p id="s1-subtagline" class="text-[10px] font-extrabold tracking-widest uppercase text-emerald-400 mt-1.5">
+              EVENT/PROJECT LOADING TRACKER
+            </p>
+            <p id="s1-tagline" class="text-xs font-medium text-blue-100 mt-1">
+              Sistem Pelacak Progres Event & Beban Kerja
+            </p>
+          </div>
+
+          <!-- SVG Gelombang Transisi ke Latar #F4F6F9 -->
+          <svg
+            viewBox="0 0 440 48"
+            preserveAspectRatio="none"
+            class="pointer-events-none absolute left-0 right-0 bottom-0 w-full h-11 text-[#F4F6F9]"
+            aria-hidden="true"
+          >
+            <path fill="currentColor" d="M0,22 C110,48 250,0 440,28 L440,48 L0,48 Z"></path>
+          </svg>
+        </div>
+
+        <!-- Bagian Bawah Terang: Sambutan & Tombol Masuk -->
+        <div class="px-4 pt-2 pb-6 flex-1 flex flex-col justify-between space-y-4">
+          <div class="bg-white text-slate-900 rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3.5">
+            <div class="space-y-1">
+              <h2 id="s1-welcome-title" class="text-xl font-extrabold text-[#0F223D] tracking-tight">
+                Selamat Datang di KLARIN
+              </h2>
+              <p id="s1-welcome-desc" class="text-xs font-medium text-slate-600 leading-relaxed">
+                Sistem pelacak progres event & beban kerja untuk memantau setiap tugas dan project secara real-time.
+              </p>
+              <p id="s1-welcome-subdesc" class="text-[11px] font-medium text-slate-400">
+                Welcome • Sign in to sync team event progress & workload
+              </p>
+            </div>
+
+            <button
+              id="btn-google-signin"
+              type="button"
+              class="min-h-[46px] w-full py-3 px-4 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-sm transition"
+            >
+              <span class="w-5 h-5 rounded-full bg-white text-[#0F223D] font-extrabold text-xs flex items-center justify-center">G</span>
+              <span id="s1-google-btn-text">Masuk dengan Google</span>
+            </button>
+
+            <button
+              id="btn-guest-enter"
+              type="button"
+              class="min-h-[44px] w-full py-2.5 px-4 rounded-2xl bg-[#F4F6F9] hover:bg-slate-200/80 text-[#0F223D] border border-slate-200 text-xs font-extrabold transition"
+            >
+              <span id="s1-guest-btn-text">Masuk sebagai Tamu →</span>
+            </button>
+
+            <p id="s1-domain-helper" class="hidden text-[10px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-relaxed"></p>
+          </div>
+
+          <!-- Indikator Titik & Versi Footer -->
+          <div class="text-center space-y-1.5 pb-1">
+            <div class="flex items-center justify-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+            </div>
+            <p id="s1-step-label" class="text-[11px] font-semibold text-slate-500">
+              KLARIN Application v2.0 • Langkah 1 dari 5
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           LAYAR 2: DASHBOARD & ID / AKUN (RUANG KERJA, METRIK, ANGGOTA, NOTIF)
+           ===================================================================== -->
+      <section id="screen-2" class="hidden min-h-full bg-[#F4F6F9]">
+        <header class="bg-[#0F223D] text-white px-4 pt-4 pb-5 rounded-b-[28px] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 id="s2-title" class="text-lg font-extrabold tracking-tight truncate">Dashboard</h2>
+            <p id="s2-ws-subtitle" class="text-xs font-semibold text-blue-200 truncate">Ruang Kerja & Progres</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="btn-s2-bell"
+              type="button"
+              aria-label="Notifikasi Progres"
+              class="relative min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+              </svg>
+              <span id="s2-notif-badge" class="hidden absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-emerald-500 text-white text-[9px] font-extrabold flex items-center justify-center">
+                !
+              </span>
+            </button>
+            <button
+              id="btn-s2-cloud-gear"
+              type="button"
+              aria-label="Setting Cloud"
+              class="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="px-4 py-4 space-y-3.5">
+          <!-- Kartu Sapaan Pengguna dengan Aksen Gradien Emerald / Navy -->
+          <div class="relative bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm overflow-hidden flex items-center justify-between gap-2.5">
+            <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-emerald-500/20 via-emerald-400/10 to-transparent"></div>
+            <div class="relative z-10 flex items-center gap-3 min-w-0">
+              <div id="s2-avatar" class="w-11 h-11 rounded-full bg-[#0F223D] text-white font-extrabold text-xs flex items-center justify-center shrink-0 ring-2 ring-emerald-500/40">
+                FN
+              </div>
+              <div class="min-w-0">
+                <p id="s2-user-greeting" class="text-sm font-extrabold text-slate-900 truncate">Halo, Fitria Ningsih 👋</p>
+                <p id="s2-user-email" class="text-[11px] text-slate-500 truncate">fitria.ningsih@gmail.com</p>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <span id="s2-auth-badge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Terhubung Google
+                  </span>
+                  <span id="s2-cloud-status" class="text-[10px] font-bold text-slate-400">Cloud Siap</span>
+                </div>
+              </div>
+            </div>
+            <button
+              id="btn-logout-account"
+              type="button"
+              class="relative z-10 min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 transition"
+            >
+              Keluar Akun
+            </button>
+          </div>
+
+          <!-- Kartu Ruang Kerja Aktif + ID Ruang Tim -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <p id="s2-ws-kicker" class="text-[11px] font-semibold text-slate-500">Ruang Kerja Aktif</p>
+                  <p id="s2-ws-active-title" class="text-sm font-extrabold text-slate-900 truncate">Maximum-Event</p>
+                </div>
+              </div>
+              <span id="s2-role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                Owner
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span id="s2-ws-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Terhubung ke Workspace Aktif</span>
+              </span>
+              <span id="s2-ws-id-caption" class="text-[10px] font-bold text-slate-400 truncate">ID: Maximum-Event</span>
+            </div>
+
+            <input
+              id="s2-ws-input"
+              type="text"
+              value="Maximum-Event"
+              placeholder="Contoh: Maximum-Event, Tim-1, Tim-2, maximum, RII"
+              class="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F223D]"
+            />
+
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-masuk-id"
+                type="button"
+                class="min-h-[44px] flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+              >
+                Masuk
+              </button>
+              <button
+                id="btn-keluar-ws"
+                type="button"
+                class="min-h-[44px] px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+              >
+                Keluar
+              </button>
+              <button
+                id="btn-hapus-ws-akun"
+                type="button"
+                class="min-h-[44px] px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold border border-rose-200 transition"
+              >
+                Hapus ID
+              </button>
+            </div>
+
+            <p id="s2-owner-note" class="text-[11px] text-slate-500 leading-relaxed">
+              Pembuat pertama ID menjadi Owner; anggota lain yang join masuk sebagai Anggota dan bisa sama-sama mengupdate progres serta menerima notif.
+            </p>
+          </div>
+
+          <!-- Kartu Progres Ruang Kerja -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="s2-ws-prog-label" class="text-xs font-extrabold text-slate-900">Progres Ruang Kerja</span>
+              <span id="s2-ws-prog-pct" class="text-sm font-extrabold text-emerald-600">33%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="s2-ws-prog-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 33%"></div>
+            </div>
+          </div>
+
+          <!-- Grid 3 Kolom Metrik: Project, Tugas, Anggota -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" data-jump-tab="3" class="btn-s2-stat bg-white hover:bg-slate-50 rounded-2xl p-3 border border-slate-200/80 shadow-sm text-center min-h-[76px] flex flex-col items-center justify-center transition">
+              <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-1">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+                </svg>
+              </span>
+              <span id="s2-stat-proj" class="text-base font-extrabold text-slate-900 leading-none">3</span>
+              <span id="s2-stat-proj-lbl" class="text-[11px] font-semibold text-slate-500 mt-1">Project</span>
+            </button>
+
+            <button type="button" data-jump-tab="4" class="btn-s2-stat bg-white hover:bg-slate-50 rounded-2xl p-3 border border-slate-200/80 shadow-sm text-center min-h-[76px] flex flex-col items-center justify-center transition">
+              <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+              <span id="s2-stat-tasks" class="text-base font-extrabold text-slate-900 leading-none">12</span>
+              <span id="s2-stat-tasks-lbl" class="text-[11px] font-semibold text-slate-500 mt-1">Tugas</span>
+            </button>
+
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm text-center min-h-[76px] flex flex-col items-center justify-center">
+              <span class="w-6 h-6 rounded-lg bg-blue-50 text-[#0F223D] flex items-center justify-center mb-1">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                </svg>
+              </span>
+              <span id="s2-stat-members" class="text-base font-extrabold text-slate-900 leading-none">4</span>
+              <span id="s2-stat-members-lbl" class="text-[11px] font-semibold text-slate-500 mt-1">Anggota</span>
+            </div>
+          </div>
+
+          <!-- Kartu Anggota Ruang Kerja + Daftar Lengkap + Kick Khusus Owner + ID Akun -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="s2-members-label" class="text-xs font-extrabold text-slate-900">Anggota Ruang Kerja (4)</span>
+              <button
+                id="btn-toggle-members"
+                type="button"
+                class="min-h-[44px] px-2 py-1 rounded-xl text-[11px] font-extrabold text-emerald-600 hover:bg-emerald-50 shrink-0 transition"
+              >
+                Lihat Semua
+              </button>
+            </div>
+
+            <!-- Baris Avatar Ringkas + Counter +X -->
+            <div id="s2-avatar-strip" class="flex items-center gap-2"></div>
+
+            <!-- Daftar Anggota Lengkap (Collapsible, Kick Khusus Owner) -->
+            <div id="s2-members-list" class="hidden pt-2 border-t border-slate-100 space-y-1.5"></div>
+
+            <!-- Panel Per-Akun: ID Milik Anda & ID Pernah Di-Join -->
+            <div id="s2-account-menus" class="pt-2 border-t border-slate-100 space-y-2">
+              <button
+                id="btn-toggle-owned"
+                type="button"
+                class="w-full min-h-[44px] flex items-center justify-between py-1 text-left"
+              >
+                <span id="s2-owned-label" class="text-xs font-extrabold text-slate-800">
+                  ID Milik Anda (0)
+                </span>
+                <span id="s2-owned-chevron" class="text-[11px] font-bold text-slate-500">
+                  Lihat v
+                </span>
+              </button>
+              <div id="s2-owned-list" class="hidden space-y-1.5"></div>
+
+              <button
+                id="btn-toggle-joined"
+                type="button"
+                class="w-full min-h-[44px] flex items-center justify-between py-1 text-left"
+              >
+                <span id="s2-joined-label" class="text-xs font-extrabold text-slate-800">
+                  ID Pernah Di-Join (1)
+                </span>
+                <span id="s2-joined-chevron" class="text-[11px] font-bold text-slate-500">
+                  Lihat v
+                </span>
+              </button>
+              <div id="s2-joined-list" class="hidden space-y-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Kartu Notifikasi Progres ID Aktif -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-[#0F223D] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <h3 id="s2-notif-heading" class="text-xs font-extrabold text-slate-900">Notifikasi Progres</h3>
+                  <p id="s2-notif-desc" class="text-[11px] text-slate-500 truncate">
+                    Aktif saat bergabung & membuka ruang ID ini saat progres berubah.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Toggle Switch Utama Notifikasi -->
+              <button
+                id="btn-notif-master-toggle"
+                type="button"
+                role="switch"
+                aria-checked="true"
+                aria-label="Toggle Notifikasi Progres"
+                class="min-w-[52px] min-h-[32px] w-12 h-7 rounded-full bg-emerald-500 p-0.5 transition flex items-center shrink-0"
+              >
+                <span id="s2-notif-switch-thumb" class="w-6 h-6 rounded-full bg-white shadow transform translate-x-5 transition"></span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-notif-sound" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-600 transition">
+                Bunyi ON
+              </button>
+              <button id="btn-notif-vibrate" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-600 transition">
+                Getar ON
+              </button>
+              <button id="btn-notif-mute" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 transition">
+                Mute OFF
+              </button>
+              <button id="btn-notif-push" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 transition">
+                Notif HP
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           LAYAR 3: DATA TUGAS & PROJECT
+           ===================================================================== -->
+      <section id="screen-3" class="hidden min-h-full bg-[#F4F6F9]">
+        <header class="bg-[#0F223D] text-white px-4 pt-4 pb-5 rounded-b-[28px] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 id="s3-title" class="text-lg font-extrabold tracking-tight truncate">Data Tugas & Project</h2>
+            <p id="s3-ws-subtitle" class="text-xs font-semibold text-blue-200 truncate">Maximum-Event</p>
+          </div>
+          <span id="s3-page-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-white shrink-0">
+            Hal 3 dari 5
+          </span>
+        </header>
+
+        <div class="px-4 py-4 space-y-4">
+          <!-- Tombol Aksi Atas: + Project Baru & + Tugas Baru -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              id="btn-s3-new-project"
+              type="button"
+              class="min-h-[44px] py-2.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition"
+            >
+              + Project Baru
+            </button>
+            <button
+              id="btn-s3-new-task"
+              type="button"
+              class="min-h-[44px] py-2.5 px-3 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold shadow-sm transition"
+            >
+              + Tugas Baru
+            </button>
+          </div>
+
+          <!-- Project Utama (Sedang Berjalan) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 id="s3-active-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                PROJECT UTAMA (SEDANG BERJALAN)
+              </h3>
+              <button
+                id="btn-s3-delete-active"
+                type="button"
+                class="min-h-[44px] px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold border border-rose-200 transition"
+              >
+                Hapus
+              </button>
+            </div>
+            <div id="s3-active-card"></div>
+          </div>
+
+          <!-- Event Lainnya / Agenda -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 id="s3-other-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                EVENT LAINNYA / AGENDA
+              </h3>
+              <span id="s3-other-count" class="text-[11px] font-bold text-slate-400">2 Event</span>
+            </div>
+            <div id="s3-other-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Progres per Area -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="s3-area-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 truncate">
+                PROGRES PER AREA (BCA EXPO)
+              </h3>
+              <button
+                id="btn-s3-open-tasks"
+                type="button"
+                class="min-h-[44px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold text-emerald-600 hover:bg-emerald-50 shrink-0"
+              >
+                Buka Tugas →
+              </button>
+            </div>
+            <div id="s3-area-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Kolom Pencarian Cepat di Bagian Bawah -->
+          <input
+            id="s3-search-input"
+            type="search"
+            placeholder="Cari tugas, area, project..."
+            class="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0F223D]"
+          />
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           LAYAR 4: KELOLA & UPDATE TUGAS
+           ===================================================================== -->
+      <section id="screen-4" class="hidden min-h-full bg-[#F4F6F9]">
+        <header class="bg-[#0F223D] text-white px-4 pt-4 pb-5 rounded-b-[28px] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 id="s4-title" class="text-lg font-extrabold tracking-tight truncate">Kelola & Update Tugas</h2>
+            <p id="s4-project-subtitle" class="text-xs font-semibold text-blue-200 truncate">BCA EXPO</p>
+          </div>
+          <span id="s4-page-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-white shrink-0">
+            Hal 4 dari 5
+          </span>
+        </header>
+
+        <div class="px-4 py-4 space-y-3.5">
+          <!-- Ringkasan Project Aktif + Circular Progress Ring -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h3 id="s4-proj-title" class="text-sm font-extrabold text-slate-900 truncate">BCA EXPO</h3>
+              <p id="s4-proj-venue-date" class="text-[11px] text-slate-500 mt-0.5 truncate">ICE BSD • 20–25 Des 2026</p>
+              <p id="s4-proj-summary" class="text-xs font-extrabold text-slate-800 mt-1.5">4 dari 12 Selesai • 33% Total</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="relative w-12 h-12 flex items-center justify-center">
+                <svg class="w-12 h-12" viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="20" fill="none" stroke="#E2E8F0" stroke-width="4.5" />
+                  <circle id="s4-ring-circle" class="progress-ring" cx="24" cy="24" r="20" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="84.19" />
+                </svg>
+                <span id="s4-ring-text" class="absolute text-[11px] font-extrabold text-slate-800">33%</span>
+              </div>
+              <button
+                id="btn-s4-add-task"
+                type="button"
+                class="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
+              >
+                + Tugas
+              </button>
+            </div>
+          </div>
+
+          <!-- Progres per Area -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 id="s4-area-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+                PROGRES PER AREA
+              </h3>
+              <button id="btn-s4-reset-area" type="button" class="min-h-[44px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold text-emerald-600 hover:bg-emerald-50">
+                Lihat Semua
+              </button>
+            </div>
+            <div id="s4-area-cards" class="space-y-2"></div>
+          </div>
+
+          <!-- Pencarian -->
+          <input
+            id="s4-search-input"
+            type="search"
+            placeholder="Cari tugas, area, PIC, atau catatan..."
+            class="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0F223D]"
+          />
+
+          <!-- 4 Pill Filter Status -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-s4-status="Semua" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold bg-[#0F223D] text-white leading-tight text-center transition">
+              Semua (12)
+            </button>
+            <button type="button" data-s4-status="Belum Mulai" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition">
+              Belum Mulai (4)
+            </button>
+            <button type="button" data-s4-status="Sedang Jalan" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition">
+              Sedang Jalan (3)
+            </button>
+            <button type="button" data-s4-status="Selesai" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition">
+              Selesai (5)
+            </button>
+          </div>
+
+          <!-- Daftar Kartu Tugas -->
+          <div id="s4-task-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           LAYAR 5: REKAPAN PROJECT & BEBAN KERJA PER PIC + WHATSAPP
+           ===================================================================== -->
+      <section id="screen-5" class="hidden min-h-full bg-[#F4F6F9]">
+        <header class="bg-[#0F223D] text-white px-4 pt-4 pb-5 rounded-b-[28px] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 id="s5-title" class="text-lg font-extrabold tracking-tight truncate">Rekapan Project</h2>
+            <p id="s5-ws-subtitle" class="text-xs font-semibold text-blue-200 truncate">Maximum-Event</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              id="btn-s5-add-pic"
+              type="button"
+              class="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold"
+            >
+              + PIC
+            </button>
+            <span id="s5-page-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-white">
+              Hal 5 dari 5
+            </span>
+          </div>
+        </header>
+
+        <div class="px-4 py-4 space-y-4">
+          <!-- Kartu Ringkasan Event + Lingkaran Persentase -->
+          <div id="s5-project-summary-card" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h3 id="s5-proj-title" class="text-sm font-extrabold text-slate-900 truncate">BCA EXPO • ICE BSD</h3>
+              <p id="s5-proj-date" class="text-[11px] text-slate-500 mt-0.5 truncate">20–25 Desember 2026</p>
+              <p id="s5-proj-meta" class="text-[11px] font-bold text-slate-700 mt-1.5 truncate">4 PIC Terlibat • 2 Area Utama</p>
+            </div>
+            <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+              <svg class="w-12 h-12" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="20" fill="none" stroke="#E2E8F0" stroke-width="4.5" />
+                <circle id="s5-ring-circle" class="progress-ring" cx="24" cy="24" r="20" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="84.19" />
+              </svg>
+              <span id="s5-ring-text" class="absolute text-[11px] font-extrabold text-slate-800">33%</span>
+            </div>
+          </div>
+
+          <!-- Header Rekap Beban Kerja per PIC -->
+          <div class="flex items-center justify-between">
+            <h3 id="s5-pic-heading" class="text-xs font-extrabold text-slate-900">
+              Rekap Beban Kerja per PIC
+            </h3>
+            <span id="s5-pic-count-badge" class="text-[11px] font-bold text-slate-500">4 PIC</span>
+          </div>
+
+          <div id="s5-pic-list" class="space-y-3"></div>
+
+          <button
+            id="btn-copy-wa-s5"
+            type="button"
+            class="min-h-[48px] w-full py-3.5 px-4 rounded-2xl bg-[#10B981] hover:bg-[#059669] text-white text-sm font-extrabold shadow-md transition"
+          >
+            Salin Laporan WA 📋
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- =====================================================================
+         NAVIGASI BAWAH 5 TAB (BERANDA, PROJECT, TUGAS, LAPORAN, AKUN)
+         ===================================================================== -->
+    <nav aria-label="Main Navigation" class="bg-white border-t border-slate-200 px-1.5 pt-1.5 pb-safe grid grid-cols-5 gap-1 shrink-0">
+      <button type="button" data-screen="2" class="nav-5-btn min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[#059669] font-extrabold transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+        </svg>
+        <span data-nav="2" class="text-[10px] mt-1 truncate w-full text-center">Beranda</span>
+      </button>
+
+      <button type="button" data-screen="3" class="nav-5-btn min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:text-slate-800 font-semibold transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+        </svg>
+        <span data-nav="3" class="text-[10px] mt-1 truncate w-full text-center">Project</span>
+      </button>
+
+      <button type="button" data-screen="4" class="nav-5-btn min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:text-slate-800 font-semibold transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span data-nav="4" class="text-[10px] mt-1 truncate w-full text-center">Tugas</span>
+      </button>
+
+      <button type="button" data-screen="5" class="nav-5-btn min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:text-slate-800 font-semibold transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+        </svg>
+        <span data-nav="5" class="text-[10px] mt-1 truncate w-full text-center">Laporan</span>
+      </button>
+
+      <button type="button" data-screen="1" class="nav-5-btn min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:text-slate-800 font-semibold transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+        </svg>
+        <span data-nav="1" class="text-[10px] mt-1 truncate w-full text-center">Akun</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         MODAL SETTING CLOUD
+         ===================================================================== -->
+    <div id="modal-cloud" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white w-full max-w-[410px] rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 id="modal-cloud-title" class="text-base font-extrabold text-slate-900">Setting Cloud</h3>
+            <p id="modal-cloud-sub" class="text-[11px] text-slate-500">Firebase klarinapplication • G-55PJXL53H1</p>
+          </div>
+          <button id="btn-close-cloud" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+            Tutup
+          </button>
+        </div>
+
+        <form id="cloud-config-form" class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">apiKey</label>
+            <input id="cfg-apiKey" type="text" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">authDomain</label>
+            <input id="cfg-authDomain" type="text" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono" required />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">projectId</label>
+            <input id="cfg-projectId" type="text" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono" required />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">storageBucket</label>
+              <input id="cfg-storageBucket" type="text" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">messagingSenderId</label>
+              <input id="cfg-messagingSenderId" type="text" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">appId</label>
+              <input id="cfg-appId" type="text" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono" required />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">measurementId</label>
+              <input id="cfg-measurementId" type="text" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono" />
+            </div>
+          </div>
+          <button id="btn-save-cloud" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold transition">
+            Simpan & Hubungkan Cloud
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL BUAT / EDIT PROJECT EVENT
+         ===================================================================== -->
+    <div id="modal-project" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white w-full max-w-[410px] rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 id="modal-project-title" class="text-base font-extrabold text-slate-900">+ Project Baru</h3>
+          <button id="btn-close-project-modal" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+            Tutup
+          </button>
+        </div>
+
+        <form id="project-form" class="space-y-3">
+          <input id="proj-edit-id" type="hidden" />
+          <div>
+            <label id="lbl-proj-title" class="block text-xs font-bold text-slate-700 mb-1">Nama Event / Project</label>
+            <input id="proj-title" type="text" required placeholder="Contoh: BCA EXPO" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label id="lbl-proj-venue" class="block text-xs font-bold text-slate-700 mb-1">Lokasi / Venue</label>
+            <input id="proj-venue" type="text" required placeholder="Contoh: ICE BSD" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="lbl-proj-start" class="block text-xs font-bold text-slate-700 mb-1">Dari Tanggal</label>
+              <input id="proj-start-date" type="date" required class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label id="lbl-proj-end" class="block text-xs font-bold text-slate-700 mb-1">Sampai Tanggal</label>
+              <input id="proj-end-date" type="date" required class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+            </div>
+          </div>
+          <p id="proj-date-preview" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">
+            📅 20–25 Des 2026
+          </p>
+          <button id="btn-save-project" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+            Simpan Project
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL TAMBAH / EDIT TUGAS
+         ===================================================================== -->
+    <div id="modal-task" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white w-full max-w-[410px] rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 id="modal-task-title" class="text-base font-extrabold text-slate-900">+ Tugas Baru</h3>
+          <button id="btn-close-task-modal" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+            Tutup
+          </button>
+        </div>
+
+        <form id="task-form" class="space-y-3">
+          <input id="task-edit-id" type="hidden" />
+          <div>
+            <label id="lbl-task-area" class="block text-xs font-bold text-slate-700 mb-1">Area</label>
+            <input id="task-area" type="text" required placeholder="Contoh: Foyer & Outdoor" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label id="lbl-task-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Tugas</label>
+            <input id="task-name" type="text" required placeholder="Contoh: Gate Utama Luar" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="lbl-task-pic" class="block text-xs font-bold text-slate-700 mb-1">PIC</label>
+              <input id="task-pic" type="text" placeholder="Contoh: Andi" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label id="lbl-task-status" class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+              <select id="task-status" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold">
+                <option value="Belum Mulai">Belum Mulai</option>
+                <option value="Sedang Jalan">Sedang Jalan</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label id="lbl-task-note" class="text-xs font-bold text-slate-700">Catatan</label>
+              <span id="task-modal-wc" class="text-[11px] font-bold text-slate-400">0/100 kata</span>
+            </div>
+            <textarea id="task-note" rows="2" placeholder="Catatan singkat (maks. 100 kata)..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"></textarea>
+          </div>
+          <button id="btn-save-task" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold transition">
+            Simpan Tugas
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL TAMBAH / EDIT PROFIL PIC
+         ===================================================================== -->
+    <div id="modal-pic" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white w-full max-w-[410px] rounded-3xl p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 id="modal-pic-title" class="text-base font-extrabold text-slate-900">Tambah PIC</h3>
+          <button id="btn-close-pic-modal" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+            Tutup
+          </button>
+        </div>
+
+        <form id="pic-form" class="space-y-3">
+          <input id="pic-orig-name" type="hidden" />
+          <div>
+            <label id="lbl-pic-name" class="block text-xs font-bold text-slate-700 mb-1">Nama PIC / Vendor</label>
+            <input id="pic-name" type="text" required placeholder="Contoh: Andi" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label id="lbl-pic-role" class="block text-xs font-bold text-slate-700 mb-1">Divisi / Peran</label>
+            <input id="pic-role" type="text" placeholder="Contoh: Vendor Dekor" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label id="lbl-pic-area" class="block text-xs font-bold text-slate-700 mb-1">Area Utama</label>
+            <input id="pic-area" type="text" placeholder="Contoh: Foyer & Outdoor" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+          </div>
+          <button id="btn-save-pic" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+            Simpan PIC
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFIKASI -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[400px] px-3 pointer-events-none space-y-2"></div>
+  </div>
+
+  <script>
+    // Konfigurasi Firebase bawaan untuk proyek klarinapplication
+    const USER_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyDSQkE_GDnSp2ge7-wqnmfq1rDvOoKoErw',
+      authDomain: 'klarinapplication.firebaseapp.com',
+      projectId: 'klarinapplication',
+      storageBucket: 'klarinapplication.firebasestorage.app',
+      messagingSenderId: '1059045756605',
+      appId: '1:1059045756605:web:befd4ac56a348073ab71d4',
+      measurementId: 'G-55PJXL53H1',
+      workspaceId: 'Maximum-Event',
+    };
+
+    const MAX_NOTE_WORDS = 100;
+    const STATUS_LIST = ['Belum Mulai', 'Sedang Jalan', 'Selesai'];
+
+    // Kamus terjemahan Bahasa Indonesia (ID) dan English (EN)
+    const I18N = {
+      id: {
+        tagline: 'Sistem pelacak progres event & beban kerja untuk memantau setiap tugas dan project secara real-time.',
+        subtagline: 'EVENT/PROJECT LOADING TRACKER',
+        welcomeTitle: 'Selamat Datang di KLARIN',
+        welcomeDesc: 'Sistem pelacak progres event & beban kerja untuk memantau setiap tugas dan project secara real-time.',
+        welcomeSubdesc: 'Welcome • Sign in to sync team event progress & workload',
+        googleBtn: 'Masuk dengan Google',
+        guestBtn: 'Masuk sebagai Tamu →',
+        stepLabel: 'KLARIN Application v2.0 • Langkah 1 dari 5',
+        nav: { 2: 'Beranda', 3: 'Project', 4: 'Tugas', 5: 'Laporan', 1: 'Akun' },
+        statusText: {
+          'Belum Mulai': 'Belum Mulai',
+          'Sedang Jalan': 'Sedang Jalan',
+          Selesai: 'Selesai',
+        },
+        copyWa: 'Salin Laporan WA 📋',
+        toastGoogle: 'Masuk Google berhasil',
+        toastGuest: 'Masuk sebagai Tamu',
+        toastLang: 'Bahasa diubah ke Indonesia (ID)',
+        toastLogout: 'Keluar dari akun',
+        toastLeaveWs: 'Keluar dari ruang kerja aktif',
+        toastCloudSaved: 'Konfigurasi Cloud disimpan',
+        toastNoWs: 'Masukkan ID Ruang Tim terlebih dahulu',
+        toastJoinedWs: (id, roleLbl) => `Masuk ke ruang ${id} sebagai ${roleLbl}`,
+        toastOnlyOwnerKick: 'Hanya Owner ruang yang dapat mengeluarkan anggota',
+        toastMemberKicked: 'Anggota dikeluarkan dari ruang',
+        toastProjDeleted: 'Project dihapus',
+        toastProjUpdated: 'Project diperbarui',
+        toastProjCreated: 'Project baru ditambahkan',
+        toastTaskUpdated: 'Tugas diperbarui',
+        toastPicSaved: 'Profil PIC disimpan',
+        toastWaCopied: 'Laporan WA disalin ke clipboard',
+        toastProgressUp: (title, pct, done, total) => `Progres ${title}: ${pct}% (${done}/${total} Selesai)`,
+        toastCloudUpdate: (actor, wsId, title, pct, done, total) =>
+          `Notif [${wsId}] • ${actor} mengupdate ${title}: ${pct}% (${done}/${total} Selesai)`,
+        toastWsRemovedAccount: (id) => `ID "${id}" dihapus dari akun ini`,
+        toastMuteOn: 'Mode Mute aktif',
+        toastMuteOff: 'Mode Mute nonaktif',
+        toastPushUnsupported: 'Browser tidak mendukung Notif HP',
+        toastPushGranted: 'Notif HP diizinkan',
+        toastPushDenied: 'Izin Notif HP ditolak',
+        s2Title: 'Dashboard',
+        s2Subtitle: 'Ruang Kerja & Progres',
+        pageOf5: (n) => `Hal ${n} dari 5`,
+        defaultGuestName: 'Mode Lokal / Tamu',
+        guestRoleName: 'Tamu Lapangan',
+        greetingUser: (name) => `Halo, ${name} 👋`,
+        badgeGuest: 'Mode Tamu',
+        badgeGoogle: 'Terhubung Google',
+        logoutAccount: 'Keluar Akun',
+        wsKicker: 'Ruang Kerja Aktif',
+        wsHeading: 'ID Ruang Tim / Workspace',
+        roleOwner: 'Owner',
+        roleMember: 'Anggota',
+        wsConnected: 'Terhubung ke Workspace Aktif',
+        wsDisconnected: 'Belum Terhubung',
+        wsIdCaption: (id) => `ID: ${id}`,
+        cloudLive: 'Cloud Live',
+        cloudReady: 'Cloud Siap',
+        wsPlaceholder: 'Contoh: Maximum-Event, Tim-1, Tim-2, maximum, RII',
+        btnMasuk: 'Masuk',
+        btnKeluar: 'Keluar',
+        btnHapusId: 'Hapus ID',
+        ownerRuleNote: 'Pembuat pertama ID menjadi Owner; anggota lain yang join masuk sebagai Anggota dan bisa sama-sama mengupdate progres serta menerima notif.',
+        wsProgLabel: 'Progres Ruang Kerja',
+        statProjLbl: 'Project',
+        statTasksLbl: 'Tugas',
+        statMembersLbl: 'Anggota',
+        membersCount: (n) => `Anggota Ruang Kerja (${n})`,
+        memberIdTag: (wsId) => `ID: ${wsId}`,
+        memberJoinedTag: 'Bergabung',
+        btnSeeAll: 'Lihat Semua',
+        btnHideAll: 'Tutup',
+        btnSee: 'Lihat v',
+        btnHide: 'Tutup ^',
+        ownerLabel: 'Owner',
+        memberLabel: 'Anggota',
+        btnKick: 'Kick',
+        ownedCount: (n) => `ID Milik Anda (${n})`,
+        noOwnedIds: 'Belum ada ID milik akun ini.',
+        joinedCount: (n) => `ID Pernah Di-Join (${n})`,
+        noJoinedIds: 'Belum ada ID yang pernah di-join.',
+        notifHeading: 'Notifikasi Progres',
+        notifDesc: 'Aktif saat bergabung & membuka ruang ID ini saat progres berubah.',
+        soundOn: 'Bunyi ON',
+        soundOff: 'Bunyi OFF',
+        vibOn: 'Getar ON',
+        vibOff: 'Getar OFF',
+        muteOn: 'Mute ON',
+        muteOff: 'Mute OFF',
+        pushBtn: 'Notif HP',
+        s3Title: 'Data Tugas & Project',
+        btnNewProject: '+ Project Baru',
+        btnNewTask: '+ Tugas Baru',
+        s3ActiveHeading: 'PROJECT UTAMA (SEDANG BERJALAN)',
+        btnDelete: 'Hapus',
+        s3OtherHeading: 'EVENT LAINNYA / AGENDA',
+        eventCount: (n) => `${n} Event`,
+        noActiveProject: 'Belum ada project aktif.',
+        noOtherEvents: 'Belum ada event agenda lainnya.',
+        noAreas: 'Belum ada data area pada project ini.',
+        doneOfTotalPct: (done, total, pct) => `${done} dari ${total} Selesai (${pct}%)`,
+        doneOfTotalSummary: (done, total, pct) => `${done} dari ${total} Selesai • ${pct}% Total`,
+        areaDonePct: (done, total, pct) => `${done}/${total} selesai • ${pct}%`,
+        otherNotStarted: '0% Belum Mulai',
+        otherSummary: (pct, done, total) => `${pct}% • ${done}/${total} Selesai`,
+        startDateLbl: 'Dari Tanggal',
+        endDateLbl: 'Sampai Tanggal',
+        s3AreaHeading: (title) => `PROGRES PER AREA (${title || 'PROJECT'})`,
+        openTasks: 'Buka Tugas →',
+        s3SearchPlaceholder: 'Cari tugas, area, project...',
+        s4Title: 'Kelola & Update Tugas',
+        btnAddTaskShort: '+ Tugas',
+        s4AreaHeading: 'PROGRES PER AREA',
+        allAreas: 'Lihat Semua',
+        searchPlaceholder: 'Cari tugas, area, PIC, atau catatan...',
+        noFilteredTasks: 'Tidak ada tugas pada filter ini.',
+        btnEdit: 'Edit',
+        noteLabel: 'Catatan / Kendala',
+        wordCount: (c, max) => `${c}/${max} kata`,
+        notePlaceholder: 'Catatan singkat (maks. 100 kata)...',
+        s5Title: 'Rekapan Project',
+        btnAddPic: '+ PIC',
+        s5PicHeading: 'Rekap Beban Kerja per PIC',
+        s5PicCount: (n) => `${n} PIC`,
+        s5ProjMeta: (picCount, areaCount) => `${picCount} PIC Terlibat • ${areaCount} Area Utama`,
+        picDoneSummary: (done, total) => `${done} dari ${total} Selesai`,
+        noPicTasks: 'Belum ada tugas untuk PIC ini.',
+        modalClose: 'Tutup',
+        modalCloudTitle: 'Setting Cloud',
+        modalCloudSub: 'Firebase klarinapplication • G-55PJXL53H1',
+        modalCloudSave: 'Simpan & Hubungkan Cloud',
+        modalProjNew: '+ Project Baru',
+        modalProjEdit: 'Edit Project',
+        lblProjTitle: 'Nama Event / Project',
+        phProjTitle: 'Contoh: BCA EXPO',
+        lblProjVenue: 'Lokasi / Venue',
+        phProjVenue: 'Contoh: ICE BSD',
+        btnSaveProj: 'Simpan Project',
+        modalTaskNew: '+ Tugas Baru',
+        modalTaskEdit: 'Edit Tugas',
+        lblTaskArea: 'Area',
+        phTaskArea: 'Contoh: Foyer & Outdoor',
+        lblTaskName: 'Nama Tugas',
+        phTaskName: 'Contoh: Gate Utama Luar',
+        lblTaskPic: 'PIC',
+        phTaskPic: 'Contoh: Andi',
+        lblTaskStatus: 'Status',
+        lblTaskNote: 'Catatan',
+        btnSaveTask: 'Simpan Tugas',
+        modalPicNew: 'Tambah PIC',
+        modalPicEdit: 'Edit PIC',
+        lblPicName: 'Nama PIC / Vendor',
+        phPicName: 'Contoh: Andi',
+        lblPicRole: 'Divisi / Peran',
+        phPicRole: 'Contoh: Vendor Dekor',
+        lblPicArea: 'Area Utama',
+        phPicArea: 'Contoh: Foyer & Outdoor',
+        btnSavePic: 'Simpan PIC',
+        waTitlePrefix: 'KLARIN',
+        waVenueLabel: 'Lokasi',
+        waProgressLabel: 'Progres',
+        waProgressSuffix: 'Selesai',
+        waAreaLabel: 'Area',
+        waTaskLabel: 'Tugas',
+        waNoteLabel: 'Catatan',
+        waPicLabel: 'PIC',
+        monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+        monthsLong: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+      },
+      en: {
+        tagline: 'Event progress & workload tracking system to monitor every task and project in real time.',
+        subtagline: 'EVENT/PROJECT LOADING TRACKER',
+        welcomeTitle: 'Welcome to KLARIN',
+        welcomeDesc: 'Event progress & workload tracking system to monitor every task and project in real time.',
+        welcomeSubdesc: 'Masuk untuk menyinkronkan progres event & beban kerja tim',
+        googleBtn: 'Sign in with Google',
+        guestBtn: 'Continue as Guest →',
+        stepLabel: 'KLARIN Application v2.0 • Step 1 of 5',
+        nav: { 2: 'Home', 3: 'Projects', 4: 'Tasks', 5: 'Summary', 1: 'Account' },
+        statusText: {
+          'Belum Mulai': 'Not Started',
+          'Sedang Jalan': 'In Progress',
+          Selesai: 'Completed',
+        },
+        copyWa: 'Copy WA Report 📋',
+        toastGoogle: 'Signed in with Google',
+        toastGuest: 'Entered as Guest',
+        toastLang: 'Language switched to English (EN)',
+        toastLogout: 'Signed out of account',
+        toastLeaveWs: 'Left active workspace',
+        toastCloudSaved: 'Cloud settings saved',
+        toastNoWs: 'Please enter a Team Room ID first',
+        toastJoinedWs: (id, roleLbl) => `Entered room ${id} as ${roleLbl}`,
+        toastOnlyOwnerKick: 'Only the room Owner can remove members',
+        toastMemberKicked: 'Member removed from room',
+        toastProjDeleted: 'Project deleted',
+        toastProjUpdated: 'Project updated',
+        toastProjCreated: 'New project added',
+        toastTaskUpdated: 'Task updated',
+        toastPicSaved: 'PIC profile saved',
+        toastWaCopied: 'WA report copied to clipboard',
+        toastProgressUp: (title, pct, done, total) => `${title} progress: ${pct}% (${done}/${total} Completed)`,
+        toastCloudUpdate: (actor, wsId, title, pct, done, total) =>
+          `Alert [${wsId}] • ${actor} updated ${title}: ${pct}% (${done}/${total} Completed)`,
+        toastWsRemovedAccount: (id) => `ID "${id}" removed from this account`,
+        toastMuteOn: 'Mute enabled',
+        toastMuteOff: 'Mute disabled',
+        toastPushUnsupported: 'Browser does not support mobile push notifications',
+        toastPushGranted: 'Mobile notifications allowed',
+        toastPushDenied: 'Mobile notification permission denied',
+        s2Title: 'Dashboard',
+        s2Subtitle: 'Workspace & Progress',
+        pageOf5: (n) => `Page ${n} of 5`,
+        defaultGuestName: 'Local / Guest Mode',
+        guestRoleName: 'Field Guest',
+        greetingUser: (name) => `Hello, ${name} 👋`,
+        badgeGuest: 'Guest Mode',
+        badgeGoogle: 'Google Connected',
+        logoutAccount: 'Sign Out',
+        wsKicker: 'Active Workspace',
+        wsHeading: 'Team Room ID / Workspace',
+        roleOwner: 'Owner',
+        roleMember: 'Anggota',
+        wsConnected: 'Connected to Active Workspace',
+        wsDisconnected: 'Not Connected',
+        wsIdCaption: (id) => `ID: ${id}`,
+        cloudLive: 'Cloud Live',
+        cloudReady: 'Cloud Ready',
+        wsPlaceholder: 'Example: Maximum-Event, Tim-1, Tim-2, maximum, RII',
+        btnMasuk: 'Enter',
+        btnKeluar: 'Leave',
+        btnHapusId: 'Delete ID',
+        ownerRuleNote: 'The first creator of an ID becomes Owner; other accounts joining enter as Anggota and can co-update progress and receive alerts.',
+        wsProgLabel: 'Workspace Progress',
+        statProjLbl: 'Projects',
+        statTasksLbl: 'Tasks',
+        statMembersLbl: 'Members',
+        membersCount: (n) => `Workspace Members (${n})`,
+        memberIdTag: (wsId) => `ID: ${wsId}`,
+        memberJoinedTag: 'Joined',
+        btnSeeAll: 'View All',
+        btnHideAll: 'Close',
+        btnSee: 'Show v',
+        btnHide: 'Hide ^',
+        ownerLabel: 'Owner',
+        memberLabel: 'Anggota',
+        btnKick: 'Remove',
+        ownedCount: (n) => `Your Owned IDs (${n})`,
+        noOwnedIds: 'No room IDs owned by this account yet.',
+        joinedCount: (n) => `Previously Joined IDs (${n})`,
+        noJoinedIds: 'No previously joined room IDs yet.',
+        notifHeading: 'Progress Notifications',
+        notifDesc: 'Active when joined & viewing this room ID when progress changes.',
+        soundOn: 'Sound ON',
+        soundOff: 'Sound OFF',
+        vibOn: 'Vibrate ON',
+        vibOff: 'Vibrate OFF',
+        muteOn: 'Mute ON',
+        muteOff: 'Mute OFF',
+        pushBtn: 'Mobile Alert',
+        s3Title: 'Task & Project Data',
+        btnNewProject: '+ New Project',
+        btnNewTask: '+ New Task',
+        s3ActiveHeading: 'MAIN PROJECT (IN PROGRESS)',
+        btnDelete: 'Delete',
+        s3OtherHeading: 'OTHER EVENTS / AGENDA',
+        eventCount: (n) => `${n} Events`,
+        noActiveProject: 'No active project yet.',
+        noOtherEvents: 'No other agenda events.',
+        noAreas: 'No area data in this project yet.',
+        doneOfTotalPct: (done, total, pct) => `${done} of ${total} Completed (${pct}%)`,
+        doneOfTotalSummary: (done, total, pct) => `${done} of ${total} Completed • ${pct}% Total`,
+        areaDonePct: (done, total, pct) => `${done}/${total} done • ${pct}%`,
+        otherNotStarted: '0% Not Started',
+        otherSummary: (pct, done, total) => `${pct}% • ${done}/${total} Completed`,
+        startDateLbl: 'Start Date',
+        endDateLbl: 'End Date',
+        s3AreaHeading: (title) => `PROGRESS BY AREA (${title || 'PROJECT'})`,
+        openTasks: 'Open Tasks →',
+        s3SearchPlaceholder: 'Search tasks, area, project...',
+        s4Title: 'Manage & Update Tasks',
+        btnAddTaskShort: '+ Task',
+        s4AreaHeading: 'PROGRESS BY AREA',
+        allAreas: 'View All',
+        searchPlaceholder: 'Search tasks, area, PIC, or notes...',
+        noFilteredTasks: 'No tasks match this filter.',
+        btnEdit: 'Edit',
+        noteLabel: 'Notes / Blockers',
+        wordCount: (c, max) => `${c}/${max} words`,
+        notePlaceholder: 'Short note (max. 100 words)...',
+        s5Title: 'Project Summary',
+        btnAddPic: '+ PIC',
+        s5PicHeading: 'Workload Summary by PIC',
+        s5PicCount: (n) => `${n} PIC`,
+        s5ProjMeta: (picCount, areaCount) => `${picCount} PICs Involved • ${areaCount} Main Areas`,
+        picDoneSummary: (done, total) => `${done} of ${total} Completed`,
+        noPicTasks: 'No tasks assigned to this PIC yet.',
+        modalClose: 'Close',
+        modalCloudTitle: 'Cloud Settings',
+        modalCloudSub: 'Firebase klarinapplication • G-55PJXL53H1',
+        modalCloudSave: 'Save & Connect Cloud',
+        modalProjNew: '+ New Project',
+        modalProjEdit: 'Edit Project',
+        lblProjTitle: 'Event / Project Name',
+        phProjTitle: 'Example: BCA EXPO',
+        lblProjVenue: 'Location / Venue',
+        phProjVenue: 'Example: ICE BSD',
+        btnSaveProj: 'Save Project',
+        modalTaskNew: '+ New Task',
+        modalTaskEdit: 'Edit Task',
+        lblTaskArea: 'Area',
+        phTaskArea: 'Example: Foyer & Outdoor',
+        lblTaskName: 'Task Name',
+        phTaskName: 'Example: Main Outer Gate',
+        lblTaskPic: 'PIC',
+        phTaskPic: 'Example: Andi',
+        lblTaskStatus: 'Status',
+        lblTaskNote: 'Notes',
+        btnSaveTask: 'Save Task',
+        modalPicNew: 'Add PIC',
+        modalPicEdit: 'Edit PIC',
+        lblPicName: 'PIC / Vendor Name',
+        phPicName: 'Example: Andi',
+        lblPicRole: 'Division / Role',
+        phPicRole: 'Example: Decor Vendor',
+        lblPicArea: 'Primary Area',
+        phPicArea: 'Example: Foyer & Outdoor',
+        btnSavePic: 'Save PIC',
+        waTitlePrefix: 'KLARIN',
+        waVenueLabel: 'Venue',
+        waProgressLabel: 'Progress',
+        waProgressSuffix: 'Completed',
+        waAreaLabel: 'Area',
+        waTaskLabel: 'Task',
+        waNoteLabel: 'Note',
+        waPicLabel: 'PIC',
+        monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        monthsLong: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      },
+    };
+
+    function t(key, ...args) {
+      const pack = I18N[state.lang] || I18N.id;
+      const val = pack[key] !== undefined ? pack[key] : I18N.id[key];
+      if (typeof val === 'function') return val(...args);
+      return val !== undefined ? val : key;
+    }
+
+    function getStatusLabel(status) {
+      const pack = I18N[state.lang] || I18N.id;
+      return pack.statusText[status] || status;
+    }
+
+    function applyLanguage() {
+      try {
+        document.documentElement.lang = state.lang === 'en' ? 'en' : 'id';
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-lang') === state.lang;
+          btn.className = active
+            ? 'lang-btn min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-[#0F223D] transition'
+            : 'lang-btn min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-blue-100 hover:text-white transition';
+        });
+
+        const setText = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        const setPlaceholder = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.placeholder = val;
+        };
+
+        setText('s1-tagline', t('tagline'));
+        setText('s1-subtagline', t('subtagline'));
+        setText('s1-welcome-title', t('welcomeTitle'));
+        setText('s1-welcome-desc', t('welcomeDesc'));
+        setText('s1-welcome-subdesc', t('welcomeSubdesc'));
+        setText('s1-google-btn-text', t('googleBtn'));
+        setText('s1-guest-btn-text', t('guestBtn'));
+        setText('s1-step-label', t('stepLabel'));
+
+        setText('s2-title', t('s2Title'));
+        setText('s2-ws-subtitle', t('s2Subtitle'));
+        setText('btn-logout-account', t('logoutAccount'));
+        setText('s2-ws-kicker', t('wsKicker'));
+        setPlaceholder('s2-ws-input', t('wsPlaceholder'));
+        setText('btn-masuk-id', t('btnMasuk'));
+        setText('btn-keluar-ws', t('btnKeluar'));
+        setText('btn-hapus-ws-akun', t('btnHapusId'));
+        setText('s2-owner-note', t('ownerRuleNote'));
+        setText('s2-ws-prog-label', t('wsProgLabel'));
+        setText('s2-stat-proj-lbl', t('statProjLbl'));
+        setText('s2-stat-tasks-lbl', t('statTasksLbl'));
+        setText('s2-stat-members-lbl', t('statMembersLbl'));
+        setText('s2-notif-heading', t('notifHeading'));
+        setText('s2-notif-desc', t('notifDesc'));
+        setText('btn-notif-push', t('pushBtn'));
+
+        setText('s3-title', t('s3Title'));
+        setText('s3-page-badge', t('pageOf5', 3));
+        setText('btn-s3-new-project', t('btnNewProject'));
+        setText('btn-s3-new-task', t('btnNewTask'));
+        setText('s3-active-heading', t('s3ActiveHeading'));
+        setText('btn-s3-delete-active', t('btnDelete'));
+        setText('s3-other-heading', t('s3OtherHeading'));
+        setText('btn-s3-open-tasks', t('openTasks'));
+        setPlaceholder('s3-search-input', t('s3SearchPlaceholder'));
+
+        setText('s4-title', t('s4Title'));
+        setText('s4-page-badge', t('pageOf5', 4));
+        setText('btn-s4-add-task', t('btnAddTaskShort'));
+        setText('s4-area-heading', t('s4AreaHeading'));
+        setText('btn-s4-reset-area', t('allAreas'));
+        setPlaceholder('s4-search-input', t('searchPlaceholder'));
+
+        setText('s5-title', t('s5Title'));
+        setText('btn-s5-add-pic', t('btnAddPic'));
+        setText('s5-page-badge', t('pageOf5', 5));
+        setText('s5-pic-heading', t('s5PicHeading'));
+        setText('btn-copy-wa-s5', t('copyWa'));
+
+        setText('modal-cloud-title', t('modalCloudTitle'));
+        setText('modal-cloud-sub', t('modalCloudSub'));
+        setText('btn-close-cloud', t('modalClose'));
+        setText('btn-save-cloud', t('modalCloudSave'));
+
+        setText('btn-close-project-modal', t('modalClose'));
+        setText('lbl-proj-title', t('lblProjTitle'));
+        setPlaceholder('proj-title', t('phProjTitle'));
+        setText('lbl-proj-venue', t('lblProjVenue'));
+        setPlaceholder('proj-venue', t('phProjVenue'));
+        setText('lbl-proj-start', t('startDateLbl'));
+        setText('lbl-proj-end', t('endDateLbl'));
+        setText('btn-save-project', t('btnSaveProj'));
+
+        setText('btn-close-task-modal', t('modalClose'));
+        setText('lbl-task-area', t('lblTaskArea'));
+        setPlaceholder('task-area', t('phTaskArea'));
+        setText('lbl-task-name', t('lblTaskName'));
+        setPlaceholder('task-name', t('phTaskName'));
+        setText('lbl-task-pic', t('lblTaskPic'));
+        setPlaceholder('task-pic', t('phTaskPic'));
+        setText('lbl-task-status', t('lblTaskStatus'));
+        setText('lbl-task-note', t('lblTaskNote'));
+        setPlaceholder('task-note', t('notePlaceholder'));
+        setText('btn-save-task', t('btnSaveTask'));
+
+        const statusSel = document.getElementById('task-status');
+        if (statusSel) {
+          Array.from(statusSel.options).forEach((opt) => {
+            opt.textContent = getStatusLabel(opt.value);
+          });
+        }
+
+        setText('btn-close-pic-modal', t('modalClose'));
+        setText('lbl-pic-name', t('lblPicName'));
+        setPlaceholder('pic-name', t('phPicName'));
+        setText('lbl-pic-role', t('lblPicRole'));
+        setPlaceholder('pic-role', t('phPicRole'));
+        setText('lbl-pic-area', t('lblPicArea'));
+        setPlaceholder('pic-area', t('phPicArea'));
+        setText('btn-save-pic', t('btnSavePic'));
+
+        const navMap = (I18N[state.lang] || I18N.id).nav;
+        document.querySelectorAll('[data-nav]').forEach((el) => {
+          const k = el.getAttribute('data-nav');
+          if (navMap[k]) el.textContent = navMap[k];
+        });
+      } catch (err) {
+        console.error('applyLanguage error:', err);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function clampNoteWords(text) {
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      if (words.length <= MAX_NOTE_WORDS) {
+        return { text: String(text || ''), count: words.length };
+      }
+      return { text: words.slice(0, MAX_NOTE_WORDS).join(' '), count: MAX_NOTE_WORDS };
+    }
+
+    function formatDateShort(startStr, endStr) {
+      const months = t('monthsShort');
+      if (!startStr && !endStr) return `20–25 ${months[11]} 2026`;
+      const s = startStr ? new Date(startStr + 'T00:00:00') : null;
+      const e = endStr ? new Date(endStr + 'T00:00:00') : null;
+      if (s && !isNaN(s) && e && !isNaN(e)) {
+        if (s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth()) {
+          return `${s.getDate()}–${e.getDate()} ${months[s.getMonth()]} ${s.getFullYear()}`;
+        }
+        return `${s.getDate()} ${months[s.getMonth()]} – ${e.getDate()} ${months[e.getMonth()]} ${e.getFullYear()}`;
+      }
+      return startStr || endStr;
+    }
+
+    function formatDateLong(startStr, endStr) {
+      const months = t('monthsLong');
+      if (!startStr && !endStr) return `20–25 ${months[11]} 2026`;
+      const s = startStr ? new Date(startStr + 'T00:00:00') : null;
+      const e = endStr ? new Date(endStr + 'T00:00:00') : null;
+      if (s && !isNaN(s) && e && !isNaN(e)) {
+        if (s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth()) {
+          return `${s.getDate()}–${e.getDate()} ${months[s.getMonth()]} ${s.getFullYear()}`;
+        }
+        return `${s.getDate()} ${months[s.getMonth()]} – ${e.getDate()} ${months[e.getMonth()]} ${e.getFullYear()}`;
+      }
+      return startStr || endStr;
+    }
+
+    function buildDefaultProjects(wsId) {
+      const slug = String(wsId || 'max').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      return [
+        {
+          id: `proj-${slug}-bca`,
+          title: 'BCA EXPO',
+          venue: 'ICE BSD',
+          startDate: '2026-12-20',
+          endDate: '2026-12-25',
+          dateRangeText: '20–25 Des 2026',
+          dateRangeLong: '20–25 Desember 2026',
+          picProfiles: [
+            { name: 'Andi', role: 'Vendor Dekor', area: 'Foyer & Outdoor' },
+            { name: 'Raka', role: 'Tim Lapangan', area: 'Foyer & Outdoor' },
+            { name: 'Bima', role: 'Audio Visual', area: 'Stage & Booth Solusi' },
+            { name: 'Sari', role: 'Booth Ops', area: 'Stage & Booth Solusi' },
+          ],
+          tasks: [
+            { id: 't-1', area: 'Foyer & Outdoor', name: 'Gate Utama Luar', pic: 'Andi', role: 'Vendor Dekor', status: 'Selesai', note: 'Pemasangan gate selesai 100% aman, tinggal finishing lighting' },
+            { id: 't-2', area: 'Foyer & Outdoor', name: 'Signage Arah Hall', pic: 'Andi', role: 'Vendor Dekor', status: 'Selesai', note: 'Signage arah hall terpasang rapi' },
+            { id: 't-3', area: 'Foyer & Outdoor', name: 'Tenda Drop-Off VIP', pic: 'Raka', role: 'Tim Lapangan', status: 'Sedang Jalan', note: 'Rangka tenda berdiri, pasang kain penutup' },
+            { id: 't-4', area: 'Foyer & Outdoor', name: 'Signage Jalur Evakuasi', pic: 'Raka', role: 'Tim Lapangan', status: 'Selesai', note: 'Jalur evakuasi sudah terpasang' },
+            { id: 't-5', area: 'Foyer & Outdoor', name: 'Lampu Sorot Fasade', pic: 'Andi', role: 'Vendor Dekor', status: 'Belum Mulai', note: 'Menunggu penyesuaian titik cahaya malam' },
+            { id: 't-6', area: 'Stage & Booth Solusi', name: 'Rigging Main Stage', pic: 'Bima', role: 'Audio Visual', status: 'Belum Mulai', note: 'Menunggu drop material rigging' },
+            { id: 't-7', area: 'Stage & Booth Solusi', name: 'LED Backdrop Utama', pic: 'Bima', role: 'Audio Visual', status: 'Sedang Jalan', note: 'Modul LED tengah terpasang' },
+            { id: 't-8', area: 'Stage & Booth Solusi', name: 'Jaringan Wi-Fi Area Lounge', pic: 'Bima', role: 'Audio Visual', status: 'Belum Mulai', note: 'Koordinasi titik access point' },
+            { id: 't-9', area: 'Stage & Booth Solusi', name: 'Kabel Power Booth Utama', pic: 'Sari', role: 'Booth Ops', status: 'Selesai', note: 'Jalur power utama teruji' },
+            { id: 't-10', area: 'Stage & Booth Solusi', name: 'Meja & Kursi Registrasi', pic: 'Sari', role: 'Booth Ops', status: 'Selesai', note: 'Meja registrasi siap digunakan' },
+            { id: 't-11', area: 'Stage & Booth Solusi', name: 'Partisi Booth Mitra', pic: 'Sari', role: 'Booth Ops', status: 'Sedang Jalan', note: 'Pemasangan partisi berjalan' },
+            { id: 't-12', area: 'Stage & Booth Solusi', name: 'Backdrop Photo Spot', pic: 'Sari', role: 'Booth Ops', status: 'Belum Mulai', note: 'Menunggu area lantai selesai' },
+          ],
+        },
+        {
+          id: `proj-${slug}-giias`,
+          title: 'GIIAS 2026',
+          venue: 'ICE BSD',
+          startDate: '2026-11-12',
+          endDate: '2026-11-18',
+          dateRangeText: '12–18 Nov 2026',
+          dateRangeLong: '12–18 November 2026',
+          picProfiles: [{ name: 'Raka', role: 'Tim Lapangan', area: 'Hall Utama' }],
+          tasks: [
+            { id: 'tg-1', area: 'Hall Utama', name: 'Penanda Slot Kendaraan', pic: 'Raka', role: 'Tim Lapangan', status: 'Belum Mulai', note: 'Persiapan denah area pameran' },
+          ],
+        },
+        {
+          id: `proj-${slug}-mandiri`,
+          title: 'Mandiri Fest',
+          venue: 'JCC Senayan',
+          startDate: '2026-10-05',
+          endDate: '2026-10-08',
+          dateRangeText: '5–8 Okt 2026',
+          dateRangeLong: '5–8 Oktober 2026',
+          picProfiles: [{ name: 'Sari', role: 'Booth Ops', area: 'Assembly Hall' }],
+          tasks: [
+            { id: 'tm-1', area: 'Assembly Hall', name: 'Setup Area Registrasi', pic: 'Sari', role: 'Booth Ops', status: 'Belum Mulai', note: 'Menunggu konfirmasi layout' },
+          ],
+        },
+      ];
+    }
+
+    function normalizeMembersForWs(rawMembers, wsId, ownerEmail) {
+      const cleanWs = String(wsId || 'Maximum-Event').trim() || 'Maximum-Event';
+      const cleanOwner = String(ownerEmail || '').trim().toLowerCase();
+      const arr = Array.isArray(rawMembers) ? rawMembers : [];
+      const seenKeys = new Set();
+      const normalized = [];
+
+      arr.forEach((m, idx) => {
+        if (!m || !m.name) return;
+        const em = String(m.email || '').trim().toLowerCase();
+        const dedupeKey = em ? `email:${em}` : `name:${String(m.name).trim().toLowerCase()}`;
+        if (seenKeys.has(dedupeKey)) return;
+        seenKeys.add(dedupeKey);
+
+        const isOwner = Boolean(cleanOwner && em === cleanOwner);
+        normalized.push({
+          id: m.id || `m-${idx + 1}`,
+          name: String(m.name).trim(),
+          email: em,
+          workspaceId: m.workspaceId || cleanWs,
+          role: isOwner ? 'Owner' : 'Anggota',
+          info: m.info || (isOwner ? 'Pembuat ID • Owner' : 'Anggota Join • Tim'),
+          joined: true,
+          approved: true,
+          lastActiveAt: m.lastActiveAt || Date.now(),
+        });
+      });
+
+      return normalized;
+    }
+
+    function mergeMemberRosters(localList, cloudList, wsId, ownerEmail) {
+      const combined = [...(Array.isArray(cloudList) ? cloudList : []), ...(Array.isArray(localList) ? localList : [])];
+      return normalizeMembersForWs(combined, wsId, ownerEmail);
+    }
+
+    const defaultWs = USER_FIREBASE_CONFIG.workspaceId || 'Maximum-Event';
+    const state = {
+      screen: 2,
+      lang: 'id',
+      joinedWorkspace: true,
+      workspaceId: defaultWs,
+      originalOwnerEmail: 'fitria.ningsih@gmail.com',
+      firebaseConfig: { ...USER_FIREBASE_CONFIG },
+      user: {
+        displayName: 'Fitria Ningsih',
+        email: 'fitria.ningsih@gmail.com',
+        isGuest: false,
+      },
+      firestoreConnected: false,
+      projects: buildDefaultProjects(defaultWs),
+      activeProjectId: null,
+      deletedProjectIds: [],
+      members: normalizeMembersForWs(
+        [
+          { id: 'm-1', name: 'Fitria Ningsih', email: 'fitria.ningsih@gmail.com', workspaceId: defaultWs, role: 'Owner', info: 'Pembuat ID • Owner', approved: true },
+          { id: 'm-2', name: 'Andi', email: 'andi@klarin.app', workspaceId: defaultWs, role: 'Anggota', info: 'Vendor Dekor • Tim', approved: true },
+          { id: 'm-3', name: 'Raka', email: 'raka@klarin.app', workspaceId: defaultWs, role: 'Anggota', info: 'Tim Lapangan • Tim', approved: true },
+          { id: 'm-4', name: 'Bima', email: 'bima@klarin.app', workspaceId: defaultWs, role: 'Anggota', info: 'Audio Visual • Tim', approved: true },
+        ],
+        defaultWs,
+        'fitria.ningsih@gmail.com'
+      ),
+      pendingAcc: [],
+      approvedEmails: ['fitria.ningsih@gmail.com', 'andi@klarin.app', 'raka@klarin.app', 'bima@klarin.app'],
+      membersExpanded: false,
+      ownedExpanded: false,
+      joinedExpanded: false,
+      notif: {
+        enabled: true,
+        sound: true,
+        vibrate: true,
+        mute: false,
+        push: false,
+      },
+      unreadAlertCount: 0,
+      s3Search: '',
+      s4AreaFilter: 'Semua Area',
+      s4StatusFilter: 'Semua',
+      s4Search: '',
+    };
+    state.activeProjectId = state.projects[0].id;
+
+    let authInstance = null;
+    let dbInstance = null;
+    let unsubscribeSnapshot = null;
+    let lastNotifiedCloudEventKey = '';
+
+    function calcStats(tasks) {
+      const arr = Array.isArray(tasks) ? tasks : [];
+      const total = arr.length;
+      const done = arr.filter((item) => item.status === 'Selesai').length;
+      const jalan = arr.filter((item) => item.status === 'Sedang Jalan').length;
+      const belum = arr.filter((item) => item.status === 'Belum Mulai').length;
+      const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+      return { total, done, jalan, belum, percent };
+    }
+
+    function calcWorkspaceStats(projects) {
+      const allTasks = (projects || []).flatMap((p) => (Array.isArray(p.tasks) ? p.tasks : []));
+      return calcStats(allTasks);
+    }
+
+    function buildLiveSignature(projList) {
+      return (projList || [])
+        .map((p) => {
+          const st = calcStats(p.tasks);
+          const taskSig = (p.tasks || [])
+            .map((tItem) => `${tItem.id}:${tItem.status}:${tItem.note || ''}:${tItem.pic || ''}:${tItem.area || ''}:${tItem.name || ''}`)
+            .join('|');
+          return `${p.id}:${p.title}:${p.venue}:${p.startDate || ''}:${p.endDate || ''}:${st.done}/${st.total}:${st.percent}:${taskSig}`;
+        })
+        .join('||');
+    }
+
+    function showDomainHelper(msg) {
+      const el = document.getElementById('s1-domain-helper');
+      if (!el) return;
+      if (msg) {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
+    function getAccountStorageKey() {
+      const email = (state.user && state.user.email ? state.user.email : 'guest_local').toLowerCase();
+      return `klarin_account_ids_${encodeURIComponent(email)}`;
+    }
+
+    function readAccountIds() {
+      if (!state.user || state.user.isGuest) {
+        return { ownedIds: [], joinedIds: [state.workspaceId] };
+      }
+      try {
+        const raw = localStorage.getItem(getAccountStorageKey());
+        if (!raw) return { ownedIds: [], joinedIds: [state.workspaceId] };
+        const parsed = JSON.parse(raw);
+        return {
+          ownedIds: Array.isArray(parsed.ownedIds) ? parsed.ownedIds : [],
+          joinedIds: Array.isArray(parsed.joinedIds) ? parsed.joinedIds : [state.workspaceId],
+        };
+      } catch (e) {
+        return { ownedIds: [], joinedIds: [state.workspaceId] };
+      }
+    }
+
+    function saveAccountWorkspaceRecord(wsId, asOwner) {
+      if (!wsId || !state.user || state.user.isGuest) return;
+      try {
+        const cur = readAccountIds();
+        if (!cur.joinedIds.includes(wsId)) cur.joinedIds.push(wsId);
+        if (asOwner) {
+          if (!cur.ownedIds.includes(wsId)) cur.ownedIds.push(wsId);
+        } else {
+          cur.ownedIds = (cur.ownedIds || []).filter((id) => id !== wsId);
+        }
+        localStorage.setItem(getAccountStorageKey(), JSON.stringify(cur));
+      } catch (e) {}
+    }
+
+    function removeWorkspaceFromThisAccountOnly(rawWsId) {
+      const targetWs = String(rawWsId || '').trim();
+      if (!targetWs) return;
+
+      try {
+        localStorage.removeItem(getWsStorageKey(targetWs));
+      } catch (e) {}
+
+      if (state.user && !state.user.isGuest) {
+        try {
+          const cur = readAccountIds();
+          const nextRec = {
+            ownedIds: (cur.ownedIds || []).filter((id) => id !== targetWs),
+            joinedIds: (cur.joinedIds || []).filter((id) => id !== targetWs),
+          };
+          localStorage.setItem(getAccountStorageKey(), JSON.stringify(nextRec));
+        } catch (e) {}
+      }
+
+      if (state.workspaceId === targetWs) {
+        if (typeof unsubscribeSnapshot === 'function') {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        const fallbackWs = USER_FIREBASE_CONFIG.workspaceId || 'Maximum-Event';
+        state.workspaceId = fallbackWs === targetWs ? 'Tim-1' : fallbackWs;
+        enterWorkspaceFlow(state.workspaceId, { silentToast: true });
+      }
+
+      renderAll();
+      showToast(t('toastWsRemovedAccount', targetWs), 'info');
+    }
+
+    function getWsStorageKey(wsId) {
+      return `klarin_ws_${encodeURIComponent(wsId || 'Maximum-Event')}`;
+    }
+
+    function saveLocalWs() {
+      try {
+        const payload = {
+          workspaceId: state.workspaceId,
+          originalOwnerEmail: state.originalOwnerEmail,
+          projects: state.projects,
+          activeProjectId: state.activeProjectId,
+          deletedProjectIds: state.deletedProjectIds,
+          members: normalizeMembersForWs(state.members, state.workspaceId, state.originalOwnerEmail),
+          pendingAcc: state.pendingAcc,
+          approvedEmails: state.approvedEmails,
+          notif: state.notif,
+        };
+        localStorage.setItem(getWsStorageKey(state.workspaceId), JSON.stringify(payload));
+        localStorage.setItem('klarin_active_ws_id', state.workspaceId);
+      } catch (e) {}
+    }
+
+    function loadLocalWs(wsId) {
+      const cleanId = String(wsId || 'Maximum-Event').trim() || 'Maximum-Event';
+      const curEmail = (state.user && state.user.email ? state.user.email : 'fitria.ningsih@gmail.com').toLowerCase();
+      const curName = (state.user && state.user.displayName) || 'Fitria Ningsih';
+      try {
+        const raw = localStorage.getItem(getWsStorageKey(cleanId));
+        if (!raw) {
+          const defProjects = buildDefaultProjects(cleanId);
+          return {
+            workspaceId: cleanId,
+            originalOwnerEmail: curEmail,
+            projects: defProjects,
+            activeProjectId: defProjects[0].id,
+            deletedProjectIds: [],
+            members: normalizeMembersForWs(
+              [{ id: 'm-owner', name: curName, email: curEmail, workspaceId: cleanId, role: 'Owner', info: 'Pembuat ID • Owner', approved: true }],
+              cleanId,
+              curEmail
+            ),
+            pendingAcc: [],
+            approvedEmails: [curEmail],
+            notif: { enabled: true, sound: true, vibrate: true, mute: false, push: false },
+          };
+        }
+        const parsed = JSON.parse(raw);
+        const delSet = new Set(parsed.deletedProjectIds || []);
+        const filtered = (parsed.projects || []).filter((p) => !delSet.has(p.id));
+        const finalProjects = filtered.length > 0 ? filtered : [buildDefaultProjects(cleanId)[0]];
+        const activeId = finalProjects.some((p) => p.id === parsed.activeProjectId)
+          ? parsed.activeProjectId
+          : finalProjects[0].id;
+        const ownerEm = parsed.originalOwnerEmail || curEmail;
+
+        return {
+          workspaceId: cleanId,
+          originalOwnerEmail: ownerEm,
+          projects: finalProjects,
+          activeProjectId: activeId,
+          deletedProjectIds: Array.from(delSet),
+          members: normalizeMembersForWs(parsed.members, cleanId, ownerEm),
+          pendingAcc: Array.isArray(parsed.pendingAcc) ? parsed.pendingAcc : [],
+          approvedEmails: Array.isArray(parsed.approvedEmails) ? parsed.approvedEmails : [ownerEm],
+          notif: {
+            enabled: parsed.notif && parsed.notif.enabled !== undefined ? parsed.notif.enabled : true,
+            sound: parsed.notif && parsed.notif.sound !== undefined ? parsed.notif.sound : true,
+            vibrate: parsed.notif && parsed.notif.vibrate !== undefined ? parsed.notif.vibrate : true,
+            mute: parsed.notif && parsed.notif.mute !== undefined ? parsed.notif.mute : false,
+            push: parsed.notif && parsed.notif.push !== undefined ? parsed.notif.push : false,
+          },
+        };
+      } catch (e) {
+        const defProjects = buildDefaultProjects(cleanId);
+        return {
+          workspaceId: cleanId,
+          originalOwnerEmail: curEmail,
+          projects: defProjects,
+          activeProjectId: defProjects[0].id,
+          deletedProjectIds: [],
+          members: normalizeMembersForWs(state.members, cleanId, curEmail),
+          pendingAcc: [],
+          approvedEmails: [curEmail],
+          notif: { enabled: true, sound: true, vibrate: true, mute: false, push: false },
+        };
+      }
+    }
+
+    function showToast(msg, tone = 'info') {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const cls =
+        tone === 'success'
+          ? 'bg-emerald-600 text-white border-emerald-300/30'
+          : tone === 'warn'
+          ? 'bg-amber-600 text-white border-amber-300/30'
+          : 'bg-[#0F223D] text-white border-blue-400/30';
+      const el = document.createElement('div');
+      el.className = `px-3.5 py-2.5 rounded-2xl border shadow-lg text-xs font-bold ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function notifyWorkspaceUpdate(msg, fromRemote = false) {
+      if (!state.joinedWorkspace) return;
+      if (state.screen === 1) return;
+      if (!state.notif.enabled || state.notif.mute) return;
+
+      if (fromRemote) {
+        state.unreadAlertCount += 1;
+      }
+
+      if (state.notif.vibrate && navigator.vibrate) {
+        try { navigator.vibrate(120); } catch (e) {}
+      }
+      if (state.notif.sound) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            const audioCtx = new Ctx();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 740;
+            gain.gain.value = 0.05;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.14);
+          }
+        } catch (e) {}
+      }
+      if (state.notif.push && 'Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(`KLARIN • ${state.workspaceId}`, { body: msg }); } catch (e) {}
+      }
+      showToast(msg, 'success');
+    }
+
+    function isOriginalOwner() {
+      if (!state.user || state.user.isGuest) return false;
+      const em = (state.user.email || '').toLowerCase();
+      const ownerEm = (state.originalOwnerEmail || '').toLowerCase();
+      return Boolean(em && ownerEm && em === ownerEm);
+    }
+
+    function getActiveProject() {
+      return state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0] || null;
+    }
+
+    function calcAreas(proj) {
+      if (!proj) return [];
+      const tasks = Array.isArray(proj.tasks) ? proj.tasks : [];
+      const names = Array.from(new Set(tasks.map((item) => (item.area || 'Umum').trim() || 'Umum')));
+      return names.map((name) => {
+        const list = tasks.filter((item) => ((item.area || 'Umum').trim() || 'Umum') === name);
+        return { name, ...calcStats(list) };
+      });
+    }
+
+    function calcPics(proj) {
+      if (!proj) return [];
+      const tasks = Array.isArray(proj.tasks) ? proj.tasks : [];
+      const map = new Map();
+
+      (proj.picProfiles || []).forEach((prof) => {
+        if (prof && prof.name) {
+          map.set(prof.name, {
+            pic: prof.name,
+            role: prof.role || 'Tim Event',
+            area: prof.area || 'Umum',
+            tasks: [],
+          });
+        }
+      });
+
+      tasks.forEach((item) => {
+        const picName = (item.pic || 'Belum Ditentukan').trim() || 'Belum Ditentukan';
+        if (!map.has(picName)) {
+          map.set(picName, {
+            pic: picName,
+            role: item.role || 'Tim Event',
+            area: item.area || 'Umum',
+            tasks: [],
+          });
+        }
+        map.get(picName).tasks.push(item);
+      });
+
+      return Array.from(map.values()).map((entry) => ({
+        ...entry,
+        ...calcStats(entry.tasks),
+      }));
+    }
+
+    function getStatusDotHtml(status) {
+      if (status === 'Selesai') {
+        return '<span class="inline-block w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-emerald-200 shrink-0" aria-label="Selesai"></span>';
+      }
+      if (status === 'Sedang Jalan') {
+        return '<span class="inline-block w-3 h-3 rounded-full bg-orange-500 ring-2 ring-orange-200 shrink-0" aria-label="Sedang Jalan"></span>';
+      }
+      return '<span class="inline-block w-3 h-3 rounded-full bg-red-500 ring-2 ring-red-200 shrink-0" aria-label="Belum Mulai"></span>';
+    }
+
+    function getPicRowStatusIcon(status) {
+      if (status === 'Selesai') {
+        return '<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 5.29a1 1 0 010 1.42l-7.5 7.5a1 1 0 01-1.415 0l-3.5-3.5a1 1 0 011.414-1.42L8.5 12.08l6.79-6.79a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></span>';
+      }
+      if (status === 'Sedang Jalan') {
+        return '<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-orange-100 text-orange-500 shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.5 2.5a1 1 0 001.414-1.414L11 9.586V6z" clip-rule="evenodd"/></svg></span>';
+      }
+      return '<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-red-100 text-red-600 shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg></span>';
+    }
+
+    function switchScreen(num) {
+      const target = Number(num);
+      if (target < 1 || target > 5) return;
+      state.screen = target;
+
+      if (target === 2) {
+        state.unreadAlertCount = 0;
+      }
+
+      const shellEl = document.getElementById('app-shell');
+      if (shellEl) {
+        shellEl.classList.remove('bg-[#0F223D]');
+        shellEl.classList.add('bg-[#F4F6F9]');
+      }
+
+      for (let i = 1; i <= 5; i++) {
+        const sec = document.getElementById(`screen-${i}`);
+        if (sec) {
+          if (i === target) sec.classList.remove('hidden');
+          else sec.classList.add('hidden');
+        }
+      }
+
+      document.querySelectorAll('.nav-5-btn').forEach((btn) => {
+        const idx = Number(btn.getAttribute('data-screen'));
+        const active = idx === target;
+        btn.className = active
+          ? 'nav-5-btn min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[#059669] bg-emerald-50/80 font-extrabold transition'
+          : 'nav-5-btn min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-500 hover:text-slate-800 font-semibold transition';
+      });
+
+      const scrollEl = document.getElementById('main-scroll');
+      if (scrollEl) scrollEl.scrollTop = 0;
+
+      renderAll();
+    }
+
+    function renderAll() {
+      applyLanguage();
+      renderScreen2();
+      renderScreen3();
+      renderScreen4();
+      renderScreen5();
+    }
+
+    function renderScreen2() {
+      const owner = isOriginalOwner();
+      const name = (state.user && state.user.displayName) || t('defaultGuestName');
+      const email = (state.user && state.user.email) || 'tamu.lokal@klarin.app';
+      const initials = name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0].toUpperCase())
+        .join('') || 'KL';
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt('s2-avatar', initials);
+      setTxt('s2-user-greeting', t('greetingUser', name));
+      setTxt('s2-user-email', email);
+      setTxt('s2-auth-badge', state.user && state.user.isGuest ? t('badgeGuest') : t('badgeGoogle'));
+      setTxt('s2-cloud-status', state.firestoreConnected ? t('cloudLive') : t('cloudReady'));
+
+      setTxt('s2-ws-active-title', state.workspaceId);
+      setTxt('s2-ws-id-caption', t('wsIdCaption', state.workspaceId));
+      setTxt('s2-role-badge', owner ? t('roleOwner') : t('roleMember'));
+
+      const bellBadge = document.getElementById('s2-notif-badge');
+      if (bellBadge) {
+        if (state.unreadAlertCount > 0) {
+          bellBadge.textContent = String(state.unreadAlertCount);
+          bellBadge.classList.remove('hidden');
+        } else {
+          bellBadge.classList.add('hidden');
+        }
+      }
+
+      const wsStatus = document.getElementById('s2-ws-status');
+      if (wsStatus) {
+        wsStatus.innerHTML = state.joinedWorkspace
+          ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${escapeHtml(t('wsConnected'))}</span>`
+          : `<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>${escapeHtml(t('wsDisconnected'))}</span>`;
+      }
+
+      const wsInput = document.getElementById('s2-ws-input');
+      if (wsInput && document.activeElement !== wsInput) {
+        wsInput.value = state.workspaceId;
+      }
+
+      // Metrik ruang kerja: Project, Tugas, Anggota
+      const wsStats = calcWorkspaceStats(state.projects);
+      const wsMembers = normalizeMembersForWs(state.members, state.workspaceId, state.originalOwnerEmail);
+      setTxt('s2-ws-prog-pct', `${wsStats.percent}%`);
+      const progBar = document.getElementById('s2-ws-prog-bar');
+      if (progBar) progBar.style.width = `${wsStats.percent}%`;
+
+      setTxt('s2-stat-proj', String(state.projects.length));
+      setTxt('s2-stat-tasks', String(wsStats.total));
+      setTxt('s2-stat-members', String(wsMembers.length));
+
+      // Strip avatar anggota + tombol Lihat Semua
+      setTxt('s2-members-label', t('membersCount', wsMembers.length));
+      setTxt('btn-toggle-members', state.membersExpanded ? t('btnHideAll') : t('btnSeeAll'));
+
+      const avatarStrip = document.getElementById('s2-avatar-strip');
+      if (avatarStrip) {
+        const visibleAvatars = wsMembers.slice(0, 3);
+        const extraCount = Math.max(0, wsMembers.length - visibleAvatars.length);
+        const palette = ['bg-[#0F223D] text-white', 'bg-emerald-600 text-white', 'bg-slate-700 text-white'];
+        const itemsHtml = visibleAvatars.map((m, idx) => {
+          const ini = String(m.name || 'A')
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((w) => w[0].toUpperCase())
+            .join('');
+          return `<div title="${escapeAttr(m.name)}" class="w-8 h-8 rounded-full ${palette[idx % palette.length]} text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shrink-0">${escapeHtml(ini)}</div>`;
+        });
+        if (extraCount > 0) {
+          itemsHtml.push(`<div class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-extrabold flex items-center justify-center shrink-0">+${extraCount}</div>`);
+        }
+        avatarStrip.innerHTML = itemsHtml.join('');
+      }
+
+      const memList = document.getElementById('s2-members-list');
+      if (memList) {
+        if (!state.membersExpanded) {
+          memList.classList.add('hidden');
+        } else {
+          memList.classList.remove('hidden');
+          memList.innerHTML = wsMembers
+            .map((m) => {
+              const isOwnerRow =
+                Boolean((state.originalOwnerEmail || '').toLowerCase()) &&
+                (m.email || '').toLowerCase() === (state.originalOwnerEmail || '').toLowerCase();
+              const canKick = owner && !isOwnerRow;
+              const roleDisplay = isOwnerRow ? t('ownerLabel') : t('memberLabel');
+              const memberWsId = m.workspaceId || state.workspaceId;
+              const detailParts = [t('memberIdTag', memberWsId), t('memberJoinedTag')];
+              if (m.email) detailParts.push(m.email);
+              else if (m.info) detailParts.push(m.info);
+              return `
+                <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(m.name)}</p>
+                    <p class="text-[10px] text-slate-500 truncate">${escapeHtml(detailParts.join(' • '))}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                      isOwnerRow ? 'bg-[#0F223D] text-white' : 'bg-white text-slate-600 border border-slate-200'
+                    }">${escapeHtml(roleDisplay)}</span>
+                    ${
+                      canKick
+                        ? `<button type="button" data-kick-id="${escapeAttr(m.id)}" class="btn-kick-member min-h-[44px] px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-extrabold border border-rose-200">${escapeHtml(t('btnKick'))}</button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          memList.querySelectorAll('.btn-kick-member').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (!isOriginalOwner()) {
+                showToast(t('toastOnlyOwnerKick'), 'warn');
+                return;
+              }
+              const mid = btn.getAttribute('data-kick-id');
+              const victim = state.members.find((x) => x.id === mid);
+              state.members = state.members.filter((x) => x.id !== mid);
+              if (victim && victim.email) {
+                state.approvedEmails = state.approvedEmails.filter((em) => em !== (victim.email || '').toLowerCase());
+              }
+              saveLocalWs();
+              syncWsToCloud();
+              renderScreen2();
+              showToast(t('toastMemberKicked'), 'info');
+            });
+          });
+        }
+      }
+
+      const accMenus = document.getElementById('s2-account-menus');
+      if (accMenus) {
+        if (!state.user || state.user.isGuest) {
+          accMenus.classList.add('hidden');
+        } else {
+          accMenus.classList.remove('hidden');
+          const rec = readAccountIds();
+          setTxt('s2-owned-label', t('ownedCount', rec.ownedIds.length));
+          setTxt('s2-owned-chevron', state.ownedExpanded ? t('btnHide') : t('btnSee'));
+          const ownedList = document.getElementById('s2-owned-list');
+          if (ownedList) {
+            if (!state.ownedExpanded) ownedList.classList.add('hidden');
+            else {
+              ownedList.classList.remove('hidden');
+              ownedList.innerHTML = rec.ownedIds.length
+                ? rec.ownedIds
+                    .map(
+                      (wid) =>
+                        `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
+                          <button type="button" data-pick-ws="${escapeAttr(wid)}" class="btn-pick-ws flex-1 min-h-[44px] text-left text-xs font-bold text-slate-800 truncate">${escapeHtml(wid)}</button>
+                          <button type="button" data-del-acc-ws="${escapeAttr(wid)}" class="btn-del-acc-ws min-h-[44px] px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-extrabold border border-rose-200 shrink-0">${escapeHtml(t('btnDelete'))}</button>
+                        </div>`
+                    )
+                    .join('')
+                : `<p class="text-[11px] text-slate-400 px-1">${escapeHtml(t('noOwnedIds'))}</p>`;
+            }
+          }
+
+          setTxt('s2-joined-label', t('joinedCount', rec.joinedIds.length));
+          setTxt('s2-joined-chevron', state.joinedExpanded ? t('btnHide') : t('btnSee'));
+          const joinedList = document.getElementById('s2-joined-list');
+          if (joinedList) {
+            if (!state.joinedExpanded) joinedList.classList.add('hidden');
+            else {
+              joinedList.classList.remove('hidden');
+              joinedList.innerHTML = rec.joinedIds.length
+                ? rec.joinedIds
+                    .map(
+                      (wid) =>
+                        `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
+                          <button type="button" data-pick-ws="${escapeAttr(wid)}" class="btn-pick-ws flex-1 min-h-[44px] text-left text-xs font-bold text-slate-800 truncate">${escapeHtml(wid)}</button>
+                          <button type="button" data-del-acc-ws="${escapeAttr(wid)}" class="btn-del-acc-ws min-h-[44px] px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-extrabold border border-rose-200 shrink-0">${escapeHtml(t('btnDelete'))}</button>
+                        </div>`
+                    )
+                    .join('')
+                : `<p class="text-[11px] text-slate-400 px-1">${escapeHtml(t('noJoinedIds'))}</p>`;
+            }
+          }
+
+          accMenus.querySelectorAll('.btn-pick-ws').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const wid = btn.getAttribute('data-pick-ws');
+              if (wid) joinWorkspace(wid);
+            });
+          });
+
+          accMenus.querySelectorAll('.btn-del-acc-ws').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const wid = btn.getAttribute('data-del-acc-ws');
+              if (wid) removeWorkspaceFromThisAccountOnly(wid);
+            });
+          });
+        }
+      }
+
+      // Toggle utama Notifikasi Progres
+      const masterBtn = document.getElementById('btn-notif-master-toggle');
+      const thumbEl = document.getElementById('s2-notif-switch-thumb');
+      if (masterBtn && thumbEl) {
+        const isOn = Boolean(state.notif.enabled && !state.notif.mute);
+        masterBtn.setAttribute('aria-checked', String(isOn));
+        masterBtn.className = isOn
+          ? 'min-w-[52px] min-h-[32px] w-12 h-7 rounded-full bg-emerald-500 p-0.5 transition flex items-center shrink-0'
+          : 'min-w-[52px] min-h-[32px] w-12 h-7 rounded-full bg-slate-300 p-0.5 transition flex items-center shrink-0';
+        thumbEl.className = isOn
+          ? 'w-6 h-6 rounded-full bg-white shadow transform translate-x-5 transition'
+          : 'w-6 h-6 rounded-full bg-white shadow transform translate-x-0 transition';
+      }
+
+      // Tombol notifikasi: warna aktif tegas hanya ketika ON, netral solid saat OFF
+      const soundBtn = document.getElementById('btn-notif-sound');
+      if (soundBtn) {
+        soundBtn.textContent = state.notif.sound ? t('soundOn') : t('soundOff');
+        soundBtn.className = state.notif.sound
+          ? 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-600 transition'
+          : 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition';
+      }
+
+      const vibBtn = document.getElementById('btn-notif-vibrate');
+      if (vibBtn) {
+        vibBtn.textContent = state.notif.vibrate ? t('vibOn') : t('vibOff');
+        vibBtn.className = state.notif.vibrate
+          ? 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-600 transition'
+          : 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition';
+      }
+
+      const muteBtn = document.getElementById('btn-notif-mute');
+      if (muteBtn) {
+        muteBtn.textContent = state.notif.mute ? t('muteOn') : t('muteOff');
+        muteBtn.className = state.notif.mute
+          ? 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-amber-600 text-white border border-amber-600 transition'
+          : 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition';
+      }
+
+      const pushBtn = document.getElementById('btn-notif-push');
+      if (pushBtn) {
+        pushBtn.className = state.notif.push
+          ? 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-600 transition'
+          : 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition';
+      }
+    }
+
+    function renderScreen3() {
+      const subEl = document.getElementById('s3-ws-subtitle');
+      if (subEl) subEl.textContent = state.workspaceId;
+
+      const q = (state.s3Search || '').trim().toLowerCase();
+      const activeProj = getActiveProject();
+      const activeCardEl = document.getElementById('s3-active-card');
+      const areaHeadingEl = document.getElementById('s3-area-heading');
+
+      if (activeCardEl) {
+        if (!activeProj) {
+          activeCardEl.innerHTML = `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 text-center space-y-2">
+              <p class="text-xs font-bold text-slate-600">${escapeHtml(t('noActiveProject'))}</p>
+              <button type="button" onclick="openProjectModal(false)" class="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">${escapeHtml(t('btnNewProject'))}</button>
+            </div>
+          `;
+        } else {
+          const st = calcStats(activeProj.tasks);
+          const dateShort = formatDateShort(activeProj.startDate, activeProj.endDate);
+          const circumference = 125.66;
+          const offset = circumference * (1 - st.percent / 100);
+          activeCardEl.innerHTML = `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(activeProj.title)}</h4>
+                  <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(activeProj.venue)} • ${escapeHtml(dateShort)}</p>
+                  <p class="text-xs font-extrabold text-slate-800 mt-1.5">${escapeHtml(t('doneOfTotalPct', st.done, st.total, st.percent))}</p>
+                </div>
+                <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+                  <svg class="w-12 h-12" viewBox="0 0 48 48">
+                    <circle cx="24" cy="24" r="20" fill="none" stroke="#E2E8F0" stroke-width="4.5" />
+                    <circle class="progress-ring" cx="24" cy="24" r="20" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="${offset}" />
+                  </svg>
+                  <span class="absolute text-[11px] font-extrabold text-slate-800">${st.percent}%</span>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${st.percent}%"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('startDateLbl'))}</label>
+                  <input type="date" data-s-date value="${escapeAttr(activeProj.startDate || '2026-12-20')}" class="s3-cal-input w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('endDateLbl'))}</label>
+                  <input type="date" data-e-date value="${escapeAttr(activeProj.endDate || '2026-12-25')}" class="s3-cal-input w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold" />
+                </div>
+              </div>
+            </div>
+          `;
+
+          activeCardEl.querySelectorAll('.s3-cal-input').forEach((inp) => {
+            inp.addEventListener('change', () => {
+              const sEl = activeCardEl.querySelector('[data-s-date]');
+              const eEl = activeCardEl.querySelector('[data-e-date]');
+              const sVal = (sEl && sEl.value) || activeProj.startDate;
+              const eVal = (eEl && eEl.value) || activeProj.endDate;
+              activeProj.startDate = sVal;
+              activeProj.endDate = eVal;
+              activeProj.dateRangeText = formatDateShort(sVal, eVal);
+              activeProj.dateRangeLong = formatDateLong(sVal, eVal);
+              saveLocalWs();
+              syncWsToCloud();
+              renderAll();
+              notifyWorkspaceUpdate(t('toastProjUpdated'));
+            });
+          });
+        }
+      }
+
+      if (areaHeadingEl) {
+        areaHeadingEl.textContent = t('s3AreaHeading', activeProj ? activeProj.title : 'PROJECT');
+      }
+
+      const otherListEl = document.getElementById('s3-other-list');
+      const otherCountEl = document.getElementById('s3-other-count');
+      const otherProjects = state.projects
+        .filter((p) => !activeProj || p.id !== activeProj.id)
+        .filter(
+          (p) =>
+            !q ||
+            String(p.title || '').toLowerCase().includes(q) ||
+            String(p.venue || '').toLowerCase().includes(q)
+        );
+
+      if (otherCountEl) otherCountEl.textContent = t('eventCount', otherProjects.length);
+      if (otherListEl) {
+        if (otherProjects.length === 0) {
+          otherListEl.innerHTML = `<p class="text-xs text-slate-400">${escapeHtml(t('noOtherEvents'))}</p>`;
+        } else {
+          otherListEl.innerHTML = otherProjects
+            .map((p) => {
+              const pst = calcStats(p.tasks);
+              const label = pst.total === 0 ? t('otherNotStarted') : t('otherSummary', pst.percent, pst.done, pst.total);
+              return `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <button type="button" data-pick-proj="${escapeAttr(p.id)}" class="btn-pick-proj flex-1 min-h-[44px] min-w-0 text-left">
+                    <p class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(p.title)} — ${escapeHtml(p.venue)}</p>
+                    <p class="text-[11px] font-semibold text-slate-500 mt-0.5">${escapeHtml(label)}</p>
+                  </button>
+                  <button type="button" data-del-proj="${escapeAttr(p.id)}" class="btn-del-proj min-h-[44px] px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold border border-rose-200 shrink-0">
+                    ${escapeHtml(t('btnDelete'))}
+                  </button>
+                </div>
+              `;
+            })
+            .join('');
+
+          otherListEl.querySelectorAll('.btn-pick-proj').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.activeProjectId = btn.getAttribute('data-pick-proj');
+              state.s4AreaFilter = 'Semua Area';
+              saveLocalWs();
+              syncWsToCloud();
+              renderAll();
+              const cur = getActiveProject();
+              showToast((cur && cur.title) || 'Project', 'info');
+            });
+          });
+
+          otherListEl.querySelectorAll('.btn-del-proj').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              deleteProject(btn.getAttribute('data-del-proj'));
+            });
+          });
+        }
+      }
+
+      const areaListEl = document.getElementById('s3-area-list');
+      if (areaListEl) {
+        const areas = calcAreas(activeProj).filter((a) => {
+          if (!q) return true;
+          const hasMatchingTask = (activeProj.tasks || []).some(
+            (tk) =>
+              ((tk.area || 'Umum').trim() || 'Umum') === a.name &&
+              (String(tk.name || '').toLowerCase().includes(q) || String(tk.pic || '').toLowerCase().includes(q))
+          );
+          return a.name.toLowerCase().includes(q) || hasMatchingTask;
+        });
+
+        if (areas.length === 0) {
+          areaListEl.innerHTML = `<p class="text-xs text-slate-400">${escapeHtml(t('noAreas'))}</p>`;
+        } else {
+          areaListEl.innerHTML = areas
+            .map(
+              (a) => `
+                <button type="button" data-area-jump="${escapeAttr(a.name)}" class="btn-area-jump w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 space-y-1.5 transition">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(a.name)}</span>
+                    <span class="text-xs font-extrabold text-emerald-600 shrink-0">${escapeHtml(t('areaDonePct', a.done, a.total, a.percent))}</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${a.percent}%"></div>
+                  </div>
+                </button>
+              `
+            )
+            .join('');
+
+          areaListEl.querySelectorAll('.btn-area-jump').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.s4AreaFilter = btn.getAttribute('data-area-jump') || 'Semua Area';
+              switchScreen(4);
+            });
+          });
+        }
+      }
+    }
+
+    function renderScreen4() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const tasks = Array.isArray(proj.tasks) ? proj.tasks : [];
+      const st = calcStats(tasks);
+      const areas = calcAreas(proj);
+
+      const subEl = document.getElementById('s4-project-subtitle');
+      const titleEl = document.getElementById('s4-proj-title');
+      const venueDateEl = document.getElementById('s4-proj-venue-date');
+      const sumEl = document.getElementById('s4-proj-summary');
+      const ringCircle = document.getElementById('s4-ring-circle');
+      const ringText = document.getElementById('s4-ring-text');
+      const areaCardsEl = document.getElementById('s4-area-cards');
+      const taskListEl = document.getElementById('s4-task-list');
+
+      if (subEl) subEl.textContent = proj.title;
+      if (titleEl) titleEl.textContent = proj.title;
+      if (venueDateEl) venueDateEl.textContent = `${proj.venue} • ${formatDateShort(proj.startDate, proj.endDate)}`;
+      if (sumEl) sumEl.textContent = t('doneOfTotalSummary', st.done, st.total, st.percent);
+      if (ringText) ringText.textContent = `${st.percent}%`;
+      if (ringCircle) {
+        const circumference = 125.66;
+        ringCircle.setAttribute('stroke-dashoffset', String(circumference * (1 - st.percent / 100)));
+      }
+
+      if (state.s4AreaFilter !== 'Semua Area' && !areas.some((a) => a.name === state.s4AreaFilter)) {
+        state.s4AreaFilter = 'Semua Area';
+      }
+
+      if (areaCardsEl) {
+        areaCardsEl.innerHTML = areas
+          .map((a) => {
+            const active = state.s4AreaFilter === a.name;
+            return `
+              <button type="button" data-s4-area="${escapeAttr(a.name)}" class="btn-s4-area w-full text-left p-2.5 rounded-xl border transition ${
+                active ? 'bg-emerald-50/70 border-emerald-500' : 'bg-slate-50 border-slate-200/70 hover:bg-slate-100'
+              }">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-extrabold text-slate-800 truncate">${escapeHtml(a.name)}</span>
+                  <span class="font-extrabold text-emerald-600 shrink-0">${escapeHtml(t('areaDonePct', a.done, a.total, a.percent))}</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden mt-1.5">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: ${a.percent}%"></div>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+
+        areaCardsEl.querySelectorAll('.btn-s4-area').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const picked = btn.getAttribute('data-s4-area') || 'Semua Area';
+            state.s4AreaFilter = state.s4AreaFilter === picked ? 'Semua Area' : picked;
+            renderScreen4();
+          });
+        });
+      }
+
+      const q = (state.s4Search || '').trim().toLowerCase();
+      const areaFiltered = tasks.filter((item) => {
+        const aName = (item.area || 'Umum').trim() || 'Umum';
+        const matchArea = state.s4AreaFilter === 'Semua Area' || aName === state.s4AreaFilter;
+        const matchSearch =
+          !q ||
+          String(item.name || '').toLowerCase().includes(q) ||
+          aName.toLowerCase().includes(q) ||
+          String(item.pic || '').toLowerCase().includes(q) ||
+          String(item.note || '').toLowerCase().includes(q);
+        return matchArea && matchSearch;
+      });
+
+      const counts = {
+        Semua: areaFiltered.length,
+        'Belum Mulai': areaFiltered.filter((x) => x.status === 'Belum Mulai').length,
+        'Sedang Jalan': areaFiltered.filter((x) => x.status === 'Sedang Jalan').length,
+        Selesai: areaFiltered.filter((x) => x.status === 'Selesai').length,
+      };
+
+      document.querySelectorAll('.s4-status-btn').forEach((btn) => {
+        const key = btn.getAttribute('data-s4-status');
+        const active = key === state.s4StatusFilter;
+        const lbl = key === 'Semua' ? (state.lang === 'en' ? 'All' : 'Semua') : getStatusLabel(key);
+        const cnt = counts[key] !== undefined ? counts[key] : 0;
+        btn.textContent = `${lbl} (${cnt})`;
+        btn.className = active
+          ? 's4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold bg-[#0F223D] text-white leading-tight text-center transition'
+          : 's4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition';
+      });
+
+      const finalTasks =
+        state.s4StatusFilter === 'Semua'
+          ? areaFiltered
+          : areaFiltered.filter((item) => item.status === state.s4StatusFilter);
+
+      if (taskListEl) {
+        if (finalTasks.length === 0) {
+          taskListEl.innerHTML = `
+            <div class="bg-white rounded-2xl p-5 text-center border border-slate-200 text-xs font-semibold text-slate-500">
+              ${escapeHtml(t('noFilteredTasks'))}
+            </div>
+          `;
+          return;
+        }
+
+        taskListEl.innerHTML = finalTasks
+          .map((item) => {
+            const clamped = clampNoteWords(item.note || '');
+            return `
+              <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.name)}</h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5 truncate">
+                      ${escapeHtml(item.area || 'Umum')} • ${escapeHtml(t('waPicLabel'))}: <span class="font-bold text-slate-700">${escapeHtml(item.pic || '-')}</span>
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${getStatusDotHtml(item.status)}
+                    <button type="button" data-edit-tid="${escapeAttr(item.id)}" class="btn-edit-task min-h-[44px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-extrabold text-[#0F223D]">${escapeHtml(t('btnEdit'))}</button>
+                    <button type="button" data-del-tid="${escapeAttr(item.id)}" class="btn-del-task min-h-[44px] px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-extrabold text-rose-600">${escapeHtml(t('btnDelete'))}</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${STATUS_LIST.map((stItem) => {
+                    const isSel = item.status === stItem;
+                    let cls = 'bg-slate-50 text-slate-700 border border-slate-200';
+                    if (isSel && stItem === 'Belum Mulai') cls = 'bg-red-600 text-white border border-red-600 font-extrabold';
+                    if (isSel && stItem === 'Sedang Jalan') cls = 'bg-amber-500 text-white border border-amber-500 font-extrabold';
+                    if (isSel && stItem === 'Selesai') cls = 'bg-emerald-600 text-white border border-emerald-600 font-extrabold';
+                    return `
+                      <button type="button" data-tid="${escapeAttr(item.id)}" data-st="${escapeAttr(stItem)}" class="btn-set-status min-h-[44px] py-1.5 px-2 rounded-xl text-[11px] font-bold ${cls} transition">
+                        ${escapeHtml(getStatusLabel(stItem))}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[10px] font-bold text-slate-400">
+                    <span>${escapeHtml(t('noteLabel'))}</span>
+                    <span>${escapeHtml(t('wordCount', clamped.count, MAX_NOTE_WORDS))}</span>
+                  </div>
+                  <input
+                    type="text"
+                    data-note-tid="${escapeAttr(item.id)}"
+                    value="${escapeAttr(clamped.text)}"
+                    placeholder="${escapeAttr(t('notePlaceholder'))}"
+                    class="inp-task-note w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0F223D]"
+                  />
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        taskListEl.querySelectorAll('.btn-set-status').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            changeTaskStatus(btn.getAttribute('data-tid'), btn.getAttribute('data-st'));
+          });
+        });
+
+        taskListEl.querySelectorAll('.inp-task-note').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            changeTaskNote(inp.getAttribute('data-note-tid'), inp.value);
+          });
+        });
+
+        taskListEl.querySelectorAll('.btn-edit-task').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openTaskModal(btn.getAttribute('data-edit-tid'));
+          });
+        });
+
+        taskListEl.querySelectorAll('.btn-del-task').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            removeTask(btn.getAttribute('data-del-tid'));
+          });
+        });
+      }
+    }
+
+    function renderScreen5() {
+      const subEl = document.getElementById('s5-ws-subtitle');
+      const listEl = document.getElementById('s5-pic-list');
+      if (subEl) subEl.textContent = state.workspaceId;
+
+      const proj = getActiveProject();
+      if (!proj || !listEl) return;
+
+      const st = calcStats(proj.tasks);
+      const areas = calcAreas(proj);
+      const pics = calcPics(proj);
+
+      const projTitleEl = document.getElementById('s5-proj-title');
+      const projDateEl = document.getElementById('s5-proj-date');
+      const projMetaEl = document.getElementById('s5-proj-meta');
+      const ringCircle = document.getElementById('s5-ring-circle');
+      const ringText = document.getElementById('s5-ring-text');
+      const picCountBadge = document.getElementById('s5-pic-count-badge');
+
+      if (projTitleEl) projTitleEl.textContent = `${proj.title} • ${proj.venue}`;
+      if (projDateEl) projDateEl.textContent = formatDateLong(proj.startDate, proj.endDate);
+      if (projMetaEl) projMetaEl.textContent = t('s5ProjMeta', pics.length, areas.length);
+      if (ringText) ringText.textContent = `${st.percent}%`;
+      if (ringCircle) {
+        const circumference = 125.66;
+        ringCircle.setAttribute('stroke-dashoffset', String(circumference * (1 - st.percent / 100)));
+      }
+      if (picCountBadge) picCountBadge.textContent = t('s5PicCount', pics.length);
+
+      listEl.innerHTML = pics
+        .map((entry) => {
+          const rowsHtml = entry.tasks
+            .map((tItem) => {
+              const noteClean = clampNoteWords(tItem.note || '').text.trim();
+              return `
+                <div class="py-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(tItem.name)}</p>
+                    ${
+                      noteClean
+                        ? `<p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(noteClean)}</p>`
+                        : ''
+                    }
+                  </div>
+                  ${getPicRowStatusIcon(tItem.status)}
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h4 class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(entry.pic)} (${escapeHtml(entry.role)})</h4>
+                  <p class="text-[11px] text-slate-500 truncate">${escapeHtml(entry.area)}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="text-right">
+                    <p class="text-xs font-extrabold text-slate-800">${escapeHtml(t('picDoneSummary', entry.done, entry.total))}</p>
+                    <p class="text-[11px] font-extrabold text-emerald-600">(${entry.percent}%)</p>
+                  </div>
+                  <button
+                    type="button"
+                    data-edit-pic="${escapeAttr(entry.pic)}"
+                    data-pic-role="${escapeAttr(entry.role)}"
+                    data-pic-area="${escapeAttr(entry.area)}"
+                    class="btn-edit-pic min-h-[44px] px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700"
+                  >
+                    ${escapeHtml(t('btnEdit'))}
+                  </button>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${entry.percent}%"></div>
+              </div>
+              <div>
+                ${rowsHtml || `<p class="text-[11px] text-slate-400 pt-2 border-t border-slate-100">${escapeHtml(t('noPicTasks'))}</p>`}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.btn-edit-pic').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openPicModal(
+            btn.getAttribute('data-edit-pic') || '',
+            btn.getAttribute('data-pic-role') || '',
+            btn.getAttribute('data-pic-area') || ''
+          );
+        });
+      });
+    }
+
+    function changeTaskStatus(taskId, newStatus) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const item = proj.tasks.find((itemTask) => itemTask.id === taskId);
+      if (!item || item.status === newStatus) return;
+
+      item.status = newStatus;
+      const after = calcStats(proj.tasks);
+
+      saveLocalWs();
+      syncWsToCloud();
+      renderAll();
+      notifyWorkspaceUpdate(t('toastProgressUp', proj.title, after.percent, after.done, after.total), false);
+    }
+
+    function changeTaskNote(taskId, rawText) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const item = proj.tasks.find((itemTask) => itemTask.id === taskId);
+      if (!item) return;
+      const clamped = clampNoteWords(rawText);
+      item.note = clamped.text;
+      saveLocalWs();
+      syncWsToCloud();
+      renderAll();
+      notifyWorkspaceUpdate(t('toastTaskUpdated'), false);
+    }
+
+    function removeTask(taskId) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      proj.tasks = proj.tasks.filter((itemTask) => itemTask.id !== taskId);
+      const after = calcStats(proj.tasks);
+
+      saveLocalWs();
+      syncWsToCloud();
+      renderAll();
+      notifyWorkspaceUpdate(t('toastProgressUp', proj.title, after.percent, after.done, after.total), false);
+    }
+
+    function deleteProject(projId) {
+      if (!state.deletedProjectIds.includes(projId)) {
+        state.deletedProjectIds.push(projId);
+      }
+      state.projects = state.projects.filter((p) => p.id !== projId);
+
+      if (state.projects.length === 0) {
+        const fallback = buildDefaultProjects(state.workspaceId)[0];
+        state.projects = [fallback];
+      }
+      if (!state.projects.some((p) => p.id === state.activeProjectId)) {
+        state.activeProjectId = state.projects[0].id;
+      }
+
+      saveLocalWs();
+      deleteProjectCloudDoc(projId);
+      renderAll();
+      notifyWorkspaceUpdate(t('toastProjDeleted'), false);
+    }
+
+    function ensureCurrentUserInMembers(wsId, ownerEmail) {
+      const cleanWs = String(wsId || 'Maximum-Event').trim() || 'Maximum-Event';
+      const rawName = (state.user && state.user.displayName ? state.user.displayName : '').trim();
+      const rawEmail = (state.user && state.user.email ? state.user.email : '').trim().toLowerCase();
+      const isRealAccount = Boolean(state.user && !state.user.isGuest && rawEmail);
+      const curEmail = isRealAccount ? rawEmail : '';
+      const curName = isRealAccount ? (rawName || rawEmail.split('@')[0]) : '';
+      const isOwner = Boolean(curEmail && ownerEmail && curEmail === String(ownerEmail).toLowerCase());
+
+      if (!Array.isArray(state.members)) state.members = [];
+      if (isRealAccount && curEmail) {
+        const existingIdx = state.members.findIndex((m) => (m.email || '').toLowerCase() === curEmail);
+        const memberRecord = {
+          id: existingIdx >= 0 ? state.members[existingIdx].id : `m-${Date.now()}`,
+          name: curName,
+          email: curEmail,
+          workspaceId: cleanWs,
+          role: isOwner ? 'Owner' : 'Anggota',
+          info: isOwner ? `${t('ownerLabel')} • Pembuat ID` : `${t('memberLabel')} • Join ID`,
+          joined: true,
+          approved: true,
+          lastActiveAt: Date.now(),
+        };
+        if (existingIdx >= 0) {
+          state.members[existingIdx] = { ...state.members[existingIdx], ...memberRecord };
+        } else {
+          state.members.push(memberRecord);
+        }
+      }
+      state.members = normalizeMembersForWs(state.members, cleanWs, ownerEmail);
+    }
+
+    async function enterWorkspaceFlow(rawWs, opts = {}) {
+      const cleanId = String(rawWs || '').trim();
+      if (!cleanId) {
+        showToast(t('toastNoWs'), 'warn');
+        return;
+      }
+      saveLocalWs();
+      state.workspaceId = cleanId;
+      const loaded = loadLocalWs(cleanId);
+      state.projects = loaded.projects;
+      state.activeProjectId = loaded.activeProjectId;
+      state.deletedProjectIds = loaded.deletedProjectIds;
+      state.members = loaded.members;
+      state.pendingAcc = loaded.pendingAcc;
+      state.approvedEmails = loaded.approvedEmails;
+      state.originalOwnerEmail = loaded.originalOwnerEmail;
+      state.joinedWorkspace = true;
+
+      const fb = window.__KLARIN_FIREBASE__;
+      let isNewCloudRoom = false;
+
+      if (fb && dbInstance) {
+        try {
+          const ref = fb.doc(dbInstance, 'klarin_workspaces', cleanId);
+          const snap = await fb.getDoc(ref);
+          if (snap.exists()) {
+            const cData = snap.data() || {};
+            if (cData.originalOwnerEmail) {
+              state.originalOwnerEmail = String(cData.originalOwnerEmail).toLowerCase();
+            }
+            if (Array.isArray(cData.members) && cData.members.length > 0) {
+              state.members = mergeMemberRosters(state.members, cData.members, cleanId, state.originalOwnerEmail);
+            }
+          } else {
+            isNewCloudRoom = true;
+            const curEmail = (state.user && !state.user.isGuest && state.user.email ? state.user.email : '').toLowerCase();
+            if (curEmail) {
+              state.originalOwnerEmail = curEmail;
+            }
+          }
+        } catch (e) {}
+      }
+
+      const curEmail = (state.user && state.user.email ? state.user.email : '').toLowerCase();
+      const amOwner = isOriginalOwner();
+      ensureCurrentUserInMembers(cleanId, state.originalOwnerEmail);
+
+      if (curEmail && !state.user.isGuest) {
+        saveAccountWorkspaceRecord(cleanId, amOwner || isNewCloudRoom);
+      }
+
+      saveLocalWs();
+      subscribeWsCloud();
+      await syncWsToCloud();
+      renderAll();
+
+      if (!opts.silentToast) {
+        showToast(t('toastJoinedWs', cleanId, isOriginalOwner() ? t('roleOwner') : t('roleMember')), 'success');
+      }
+    }
+
+    function joinWorkspace(rawWs) {
+      enterWorkspaceFlow(rawWs, { silentToast: false });
+    }
+
+    function openProjectModal(editMode = false) {
+      const modal = document.getElementById('modal-project');
+      const titleEl = document.getElementById('modal-project-title');
+      const idInp = document.getElementById('proj-edit-id');
+      const nameInp = document.getElementById('proj-title');
+      const venueInp = document.getElementById('proj-venue');
+      const startInp = document.getElementById('proj-start-date');
+      const endInp = document.getElementById('proj-end-date');
+      const prevEl = document.getElementById('proj-date-preview');
+
+      if (editMode) {
+        const cur = getActiveProject();
+        if (titleEl) titleEl.textContent = t('modalProjEdit');
+        if (idInp) idInp.value = (cur && cur.id) || '';
+        if (nameInp) nameInp.value = (cur && cur.title) || '';
+        if (venueInp) venueInp.value = (cur && cur.venue) || '';
+        if (startInp) startInp.value = (cur && cur.startDate) || '2026-12-20';
+        if (endInp) endInp.value = (cur && cur.endDate) || '2026-12-25';
+      } else {
+        if (titleEl) titleEl.textContent = t('modalProjNew');
+        if (idInp) idInp.value = '';
+        if (nameInp) nameInp.value = '';
+        if (venueInp) venueInp.value = '';
+        if (startInp) startInp.value = '2026-12-20';
+        if (endInp) endInp.value = '2026-12-25';
+      }
+
+      if (prevEl && startInp && endInp) {
+        prevEl.textContent = `📅 ${formatDateShort(startInp.value, endInp.value)}`;
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function openTaskModal(taskId = null) {
+      const modal = document.getElementById('modal-task');
+      const titleEl = document.getElementById('modal-task-title');
+      const idInp = document.getElementById('task-edit-id');
+      const areaInp = document.getElementById('task-area');
+      const nameInp = document.getElementById('task-name');
+      const picInp = document.getElementById('task-pic');
+      const statusSel = document.getElementById('task-status');
+      const noteInp = document.getElementById('task-note');
+      const wcEl = document.getElementById('task-modal-wc');
+
+      const proj = getActiveProject();
+      const existing = taskId && proj && Array.isArray(proj.tasks)
+        ? proj.tasks.find((itemTask) => itemTask.id === taskId)
+        : null;
+
+      if (existing) {
+        if (titleEl) titleEl.textContent = t('modalTaskEdit');
+        if (idInp) idInp.value = existing.id;
+        if (areaInp) areaInp.value = existing.area || '';
+        if (nameInp) nameInp.value = existing.name || '';
+        if (picInp) picInp.value = existing.pic || '';
+        if (statusSel) statusSel.value = existing.status || 'Belum Mulai';
+        const cl = clampNoteWords(existing.note || '');
+        if (noteInp) noteInp.value = cl.text;
+        if (wcEl) wcEl.textContent = t('wordCount', cl.count, MAX_NOTE_WORDS);
+      } else {
+        if (titleEl) titleEl.textContent = t('modalTaskNew');
+        if (idInp) idInp.value = '';
+        if (areaInp) areaInp.value = state.s4AreaFilter !== 'Semua Area' ? state.s4AreaFilter : 'Foyer & Outdoor';
+        if (nameInp) nameInp.value = '';
+        if (picInp) picInp.value = '';
+        if (statusSel) statusSel.value = 'Belum Mulai';
+        if (noteInp) noteInp.value = '';
+        if (wcEl) wcEl.textContent = t('wordCount', 0, MAX_NOTE_WORDS);
+      }
+
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function openPicModal(origName = '', role = '', area = '') {
+      const modal = document.getElementById('modal-pic');
+      const titleEl = document.getElementById('modal-pic-title');
+      const origInp = document.getElementById('pic-orig-name');
+      const nameInp = document.getElementById('pic-name');
+      const roleInp = document.getElementById('pic-role');
+      const areaInp = document.getElementById('pic-area');
+
+      if (titleEl) titleEl.textContent = origName ? t('modalPicEdit') : t('modalPicNew');
+      if (origInp) origInp.value = origName;
+      if (nameInp) nameInp.value = origName;
+      if (roleInp) roleInp.value = role;
+      if (areaInp) areaInp.value = area;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    // Format laporan WhatsApp berurutan: Status/Notif | Area | Task | Note | PIC
+    function formatWaReport() {
+      const proj = getActiveProject();
+      if (!proj) return '';
+      const st = calcStats(proj.tasks);
+      const dateShort = formatDateShort(proj.startDate, proj.endDate);
+
+      const lines = [
+        `*${t('waTitlePrefix')} • ${proj.title}* (${state.workspaceId})`,
+        `${t('waVenueLabel')}: ${proj.venue} • ${dateShort}`,
+        `${t('waProgressLabel')}: *${st.done}/${st.total} ${t('waProgressSuffix')} (${st.percent}%)*`,
+        '',
+      ];
+
+      (proj.tasks || []).forEach((item) => {
+        const statusNotif =
+          item.status === 'Selesai'
+            ? `✅ ${getStatusLabel('Selesai')}`
+            : item.status === 'Sedang Jalan'
+            ? `🟠 ${getStatusLabel('Sedang Jalan')}`
+            : `🔴 ${getStatusLabel('Belum Mulai')}`;
+        const area = (item.area || 'Umum').trim() || 'Umum';
+        const taskName = (item.name || '-').trim();
+        const note = clampNoteWords(item.note || '').text.trim() || '-';
+        const pic = (item.pic || '-').trim();
+        lines.push(`${statusNotif} | ${t('waAreaLabel')}: ${area} | ${t('waTaskLabel')}: ${taskName} | ${t('waNoteLabel')}: ${note} | ${t('waPicLabel')}: ${pic}`);
+      });
+
+      return lines.join('\n').trim();
+    }
+
+    async function copyWaReport() {
+      const text = formatWaReport();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(t('toastWaCopied'), 'success');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(t('toastWaCopied'), 'success');
+      }
+    }
+
+    function initFirebase() {
+      const fb = window.__KLARIN_FIREBASE__;
+      if (!fb || !state.firebaseConfig || !state.firebaseConfig.apiKey) return;
+      try {
+        const app = fb.initializeApp(state.firebaseConfig, 'klarin-klarinapplication-app');
+        authInstance = fb.getAuth(app);
+        dbInstance = fb.getFirestore(app);
+        state.firestoreConnected = true;
+
+        fb.getRedirectResult(authInstance)
+          .then(async (res) => {
+            if (res && res.user) {
+              state.user = {
+                displayName: res.user.displayName || res.user.email || 'Google User',
+                email: res.user.email || 'user@gmail.com',
+                isGuest: false,
+              };
+              showDomainHelper('');
+              await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
+            }
+          })
+          .catch(() => {});
+
+        fb.onAuthStateChanged(authInstance, async (user) => {
+          if (user) {
+            state.user = {
+              displayName: user.displayName || user.email || 'Google User',
+              email: user.email || 'user@gmail.com',
+              isGuest: false,
+            };
+            showDomainHelper('');
+            await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
+          }
+        });
+
+        subscribeWsCloud();
+      } catch (e) {
+        state.firestoreConnected = false;
+      }
+    }
+
+    function subscribeWsCloud() {
+      if (typeof unsubscribeSnapshot === 'function') {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      const fb = window.__KLARIN_FIREBASE__;
+      if (!fb || !dbInstance || !state.joinedWorkspace) return;
+
+      const targetWsId = String(state.workspaceId || '').trim();
+      if (!targetWsId) return;
+
+      try {
+        const ref = fb.doc(dbInstance, 'klarin_workspaces', targetWsId);
+        unsubscribeSnapshot = fb.onSnapshot(
+          ref,
+          (snap) => {
+            if (state.workspaceId !== targetWsId || !state.joinedWorkspace) return;
+
+            const prevSig = buildLiveSignature(state.projects);
+
+            if (!snap.exists()) {
+              saveLocalWs();
+              syncWsToCloud();
+              return;
+            }
+
+            const data = snap.data() || {};
+            const mergedDeleted = Array.from(
+              new Set([...(state.deletedProjectIds || []), ...(data.deletedProjectIds || [])])
+            );
+            state.deletedProjectIds = mergedDeleted;
+
+            if (data.originalOwnerEmail) {
+              state.originalOwnerEmail = String(data.originalOwnerEmail).toLowerCase();
+            }
+
+            if (Array.isArray(data.members) && data.members.length > 0) {
+              state.members = mergeMemberRosters(state.members, data.members, targetWsId, state.originalOwnerEmail);
+            }
+            if (state.user && !state.user.isGuest && state.user.email) {
+              ensureCurrentUserInMembers(targetWsId, state.originalOwnerEmail);
+            }
+            if (Array.isArray(data.pendingAcc)) {
+              state.pendingAcc = data.pendingAcc;
+            }
+            if (Array.isArray(data.approvedEmails)) {
+              state.approvedEmails = data.approvedEmails;
+            }
+
+            if (Array.isArray(data.projects)) {
+              const clean = data.projects.filter((p) => !mergedDeleted.includes(p.id));
+              state.projects = clean.length > 0 ? clean : [buildDefaultProjects(targetWsId)[0]];
+              if (!state.projects.some((p) => p.id === state.activeProjectId)) {
+                state.activeProjectId =
+                  data.activeProjectId && state.projects.some((p) => p.id === data.activeProjectId)
+                    ? data.activeProjectId
+                    : state.projects[0].id;
+              }
+            }
+
+            if (state.user && !state.user.isGuest && state.user.email) {
+              saveAccountWorkspaceRecord(targetWsId, isOriginalOwner());
+            }
+
+            saveLocalWs();
+            renderAll();
+
+            const nextActive = getActiveProject();
+            const nextSt = nextActive ? calcStats(nextActive.tasks) : { done: 0, total: 0, percent: 0 };
+            const nextSig = buildLiveSignature(state.projects);
+            const myEmail = ((state.user && state.user.email) || '').toLowerCase();
+            const editorEmail = String(data.lastEditorEmail || '').toLowerCase();
+            const eventKey = `${targetWsId}|${data.updatedAt || ''}|${nextSig}`;
+
+            if (
+              nextSig !== prevSig &&
+              (!editorEmail || editorEmail !== myEmail) &&
+              eventKey !== lastNotifiedCloudEventKey
+            ) {
+              lastNotifiedCloudEventKey = eventKey;
+              const actorName = data.lastEditorName || data.lastEditorEmail || 'Anggota Tim';
+              notifyWorkspaceUpdate(
+                t(
+                  'toastCloudUpdate',
+                  actorName,
+                  targetWsId,
+                  nextActive ? nextActive.title : targetWsId,
+                  nextSt.percent,
+                  nextSt.done,
+                  nextSt.total
+                ),
+                true
+              );
+            }
+          },
+          () => {}
+        );
+      } catch (e) {}
+    }
+
+    async function syncWsToCloud() {
+      const fb = window.__KLARIN_FIREBASE__;
+      if (!fb || !dbInstance || !state.joinedWorkspace) return;
+      const targetWsId = String(state.workspaceId || '').trim();
+      if (!targetWsId) return;
+
+      ensureCurrentUserInMembers(targetWsId, state.originalOwnerEmail);
+
+      try {
+        const ref = fb.doc(dbInstance, 'klarin_workspaces', targetWsId);
+        await fb.setDoc(
+          ref,
+          {
+            workspaceId: targetWsId,
+            originalOwnerEmail: (state.originalOwnerEmail || '').toLowerCase(),
+            projects: state.projects,
+            activeProjectId: state.activeProjectId,
+            deletedProjectIds: state.deletedProjectIds,
+            members: state.members,
+            pendingAcc: state.pendingAcc,
+            approvedEmails: state.approvedEmails,
+            lastEditorEmail: ((state.user && state.user.email) || '').toLowerCase(),
+            lastEditorName: (state.user && state.user.displayName) || t('guestRoleName'),
+            updatedAt: Date.now(),
+          },
+          { merge: true }
+        );
+      } catch (e) {}
+    }
+
+    async function deleteProjectCloudDoc(projId) {
+      const fb = window.__KLARIN_FIREBASE__;
+      if (!fb || !dbInstance || !projId) return;
+      try {
+        await syncWsToCloud();
+        const subRef = fb.doc(dbInstance, 'klarin_workspaces', state.workspaceId, 'projects', projId);
+        await fb.deleteDoc(subRef).catch(() => {});
+      } catch (e) {}
+    }
+
+    function openCloudModal() {
+      document.getElementById('cfg-apiKey').value = state.firebaseConfig.apiKey || '';
+      document.getElementById('cfg-authDomain').value = state.firebaseConfig.authDomain || '';
+      document.getElementById('cfg-projectId').value = state.firebaseConfig.projectId || '';
+      document.getElementById('cfg-storageBucket').value = state.firebaseConfig.storageBucket || '';
+      document.getElementById('cfg-messagingSenderId').value = state.firebaseConfig.messagingSenderId || '';
+      document.getElementById('cfg-appId').value = state.firebaseConfig.appId || '';
+      document.getElementById('cfg-measurementId').value = state.firebaseConfig.measurementId || '';
+      document.getElementById('modal-cloud')?.classList.remove('hidden');
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-lang');
+          if (next && next !== state.lang) {
+            state.lang = next;
+            localStorage.setItem('klarin_lang', state.lang);
+            renderAll();
+            showToast(t('toastLang'), 'info');
+          }
+        });
+      });
+
+      document.querySelectorAll('.nav-5-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchScreen(btn.getAttribute('data-screen'));
+        });
+      });
+
+      document.querySelectorAll('.btn-s2-stat').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dest = btn.getAttribute('data-jump-tab');
+          if (dest) switchScreen(dest);
+        });
+      });
+
+      document.getElementById('btn-open-cloud')?.addEventListener('click', openCloudModal);
+      document.getElementById('btn-s2-cloud-gear')?.addEventListener('click', openCloudModal);
+      document.getElementById('btn-s2-bell')?.addEventListener('click', () => {
+        state.unreadAlertCount = 0;
+        renderScreen2();
+        showToast(`${t('notifHeading')}: ${state.notif.enabled && !state.notif.mute ? 'ON' : 'OFF'}`, 'info');
+      });
+
+      document.getElementById('btn-close-cloud')?.addEventListener('click', () => {
+        document.getElementById('modal-cloud')?.classList.add('hidden');
+      });
+
+      document.getElementById('cloud-config-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.firebaseConfig = {
+          ...state.firebaseConfig,
+          apiKey: document.getElementById('cfg-apiKey').value.trim(),
+          authDomain: document.getElementById('cfg-authDomain').value.trim(),
+          projectId: document.getElementById('cfg-projectId').value.trim(),
+          storageBucket: document.getElementById('cfg-storageBucket').value.trim(),
+          messagingSenderId: document.getElementById('cfg-messagingSenderId').value.trim(),
+          appId: document.getElementById('cfg-appId').value.trim(),
+          measurementId: document.getElementById('cfg-measurementId').value.trim(),
+        };
+        document.getElementById('modal-cloud')?.classList.add('hidden');
+        initFirebase();
+        renderScreen2();
+        showToast(t('toastCloudSaved'), 'success');
+      });
+
+      document.getElementById('btn-google-signin')?.addEventListener('click', async () => {
+        const fb = window.__KLARIN_FIREBASE__;
+        if (!authInstance && fb) initFirebase();
+        const hostNow = window.location.hostname || state.firebaseConfig.authDomain || 'klarinapplication.firebaseapp.com';
+        const inIframe = window.self !== window.top;
+
+        if (fb && authInstance) {
+          try {
+            const provider = new fb.GoogleAuthProvider();
+            if (inIframe) {
+              showDomainHelper(`Preview frame detected on "${hostNow}". Redirecting to Google sign-in (${state.firebaseConfig.authDomain})...`);
+              await fb.signInWithRedirect(authInstance, provider);
+              return;
+            }
+            const cred = await fb.signInWithPopup(authInstance, provider);
+            state.user = {
+              displayName: (cred.user && (cred.user.displayName || cred.user.email)) || 'Google User',
+              email: (cred.user && cred.user.email) || 'user@gmail.com',
+              isGuest: false,
+            };
+            showDomainHelper('');
+            await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
+            switchScreen(2);
+            showToast(t('toastGoogle'), 'success');
+            return;
+          } catch (err) {
+            const code = (err && err.code) || '';
+            if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request') {
+              try {
+                const provider = new fb.GoogleAuthProvider();
+                showDomainHelper(`Pop-up blocked on "${hostNow}". Switching to Google redirect...`);
+                await fb.signInWithRedirect(authInstance, provider);
+                return;
+              } catch (e2) {}
+            }
+            if (code === 'auth/unauthorized-domain') {
+              showDomainHelper(`Domain "${hostNow}" is not in Firebase Authorized domains. Check "${state.firebaseConfig.authDomain}" or use Guest mode.`);
+            } else {
+              showDomainHelper(`Google Auth (${hostNow}): ${(err && err.message) || 'Using local/guest session'}.`);
+            }
+          }
+        }
+
+        state.user = {
+          displayName: 'Fitria Ningsih',
+          email: 'fitria.ningsih@gmail.com',
+          isGuest: false,
+        };
+        await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
+        switchScreen(2);
+        showToast(t('toastGoogle'), 'success');
+      });
+
+      document.getElementById('btn-guest-enter')?.addEventListener('click', () => {
+        showDomainHelper('');
+        state.user = {
+          displayName: t('guestRoleName'),
+          email: 'tamu.lokal@klarin.app',
+          isGuest: true,
+        };
+        ensureCurrentUserInMembers(state.workspaceId, state.originalOwnerEmail);
+        saveLocalWs();
+        switchScreen(2);
+        showToast(t('toastGuest'), 'info');
+      });
+
+      document.getElementById('btn-logout-account')?.addEventListener('click', async () => {
+        const fb = window.__KLARIN_FIREBASE__;
+        if (fb && authInstance) {
+          await fb.signOut(authInstance).catch(() => {});
+        }
+        state.user = {
+          displayName: t('defaultGuestName'),
+          email: 'tamu.lokal@klarin.app',
+          isGuest: true,
+        };
+        switchScreen(1);
+        showToast(t('toastLogout'), 'info');
+      });
+
+      document.getElementById('btn-masuk-id')?.addEventListener('click', () => {
+        const inp = document.getElementById('s2-ws-input');
+        joinWorkspace(inp ? inp.value : '');
+      });
+
+      document.getElementById('btn-keluar-ws')?.addEventListener('click', () => {
+        saveLocalWs();
+        state.joinedWorkspace = false;
+        if (typeof unsubscribeSnapshot === 'function') {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        renderScreen2();
+        showToast(t('toastLeaveWs'), 'info');
+      });
+
+      document.getElementById('btn-hapus-ws-akun')?.addEventListener('click', () => {
+        const inp = document.getElementById('s2-ws-input');
+        const target = (inp && inp.value && inp.value.trim()) || state.workspaceId;
+        removeWorkspaceFromThisAccountOnly(target);
+      });
+
+      document.getElementById('btn-toggle-members')?.addEventListener('click', () => {
+        state.membersExpanded = !state.membersExpanded;
+        renderScreen2();
+      });
+
+      document.getElementById('btn-toggle-owned')?.addEventListener('click', () => {
+        state.ownedExpanded = !state.ownedExpanded;
+        renderScreen2();
+      });
+
+      document.getElementById('btn-toggle-joined')?.addEventListener('click', () => {
+        state.joinedExpanded = !state.joinedExpanded;
+        renderScreen2();
+      });
+
+      document.getElementById('btn-notif-master-toggle')?.addEventListener('click', () => {
+        const nextOn = !(state.notif.enabled && !state.notif.mute);
+        state.notif.enabled = nextOn;
+        if (nextOn) state.notif.mute = false;
+        saveLocalWs();
+        renderScreen2();
+        showToast(nextOn ? t('toastMuteOff') : t('toastMuteOn'), 'info');
+      });
+
+      document.getElementById('btn-notif-sound')?.addEventListener('click', () => {
+        state.notif.sound = !state.notif.sound;
+        saveLocalWs();
+        renderScreen2();
+      });
+
+      document.getElementById('btn-notif-vibrate')?.addEventListener('click', () => {
+        state.notif.vibrate = !state.notif.vibrate;
+        saveLocalWs();
+        renderScreen2();
+      });
+
+      document.getElementById('btn-notif-mute')?.addEventListener('click', () => {
+        state.notif.mute = !state.notif.mute;
+        if (!state.notif.mute) state.notif.enabled = true;
+        saveLocalWs();
+        renderScreen2();
+        showToast(state.notif.mute ? t('toastMuteOn') : t('toastMuteOff'), 'info');
+      });
+
+      document.getElementById('btn-notif-push')?.addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+          showToast(t('toastPushUnsupported'), 'warn');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        state.notif.push = perm === 'granted';
+        saveLocalWs();
+        renderScreen2();
+        showToast(state.notif.push ? t('toastPushGranted') : t('toastPushDenied'), 'info');
+      });
+
+      document.getElementById('btn-s3-new-project')?.addEventListener('click', () => openProjectModal(false));
+      document.getElementById('btn-s3-new-task')?.addEventListener('click', () => openTaskModal(null));
+      document.getElementById('btn-s3-delete-active')?.addEventListener('click', () => {
+        const cur = getActiveProject();
+        if (cur) deleteProject(cur.id);
+      });
+      document.getElementById('btn-s3-open-tasks')?.addEventListener('click', () => switchScreen(4));
+
+      document.getElementById('s3-search-input')?.addEventListener('input', (e) => {
+        state.s3Search = e.target.value || '';
+        renderScreen3();
+      });
+
+      document.getElementById('btn-close-project-modal')?.addEventListener('click', () => {
+        document.getElementById('modal-project')?.classList.add('hidden');
+      });
+
+      const refreshDatePrev = () => {
+        const sInp = document.getElementById('proj-start-date');
+        const eInp = document.getElementById('proj-end-date');
+        const prev = document.getElementById('proj-date-preview');
+        if (prev && sInp && eInp) prev.textContent = `📅 ${formatDateShort(sInp.value, eInp.value)}`;
+      };
+      document.getElementById('proj-start-date')?.addEventListener('change', refreshDatePrev);
+      document.getElementById('proj-end-date')?.addEventListener('change', refreshDatePrev);
+
+      document.getElementById('project-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = (document.getElementById('proj-edit-id') && document.getElementById('proj-edit-id').value) || '';
+        const title = ((document.getElementById('proj-title') && document.getElementById('proj-title').value) || '').trim();
+        const venue = ((document.getElementById('proj-venue') && document.getElementById('proj-venue').value) || '').trim();
+        const startDate = (document.getElementById('proj-start-date') && document.getElementById('proj-start-date').value) || '2026-12-20';
+        const endDate = (document.getElementById('proj-end-date') && document.getElementById('proj-end-date').value) || '2026-12-25';
+        const dateRangeText = formatDateShort(startDate, endDate);
+        const dateRangeLong = formatDateLong(startDate, endDate);
+        if (!title || !venue) return;
+
+        if (editId) {
+          const found = state.projects.find((p) => p.id === editId);
+          if (found) {
+            found.title = title;
+            found.venue = venue;
+            found.startDate = startDate;
+            found.endDate = endDate;
+            found.dateRangeText = dateRangeText;
+            found.dateRangeLong = dateRangeLong;
+            state.activeProjectId = found.id;
+            notifyWorkspaceUpdate(t('toastProjUpdated'), false);
+          }
+        } else {
+          const newProj = {
+            id: `proj-${Date.now()}`,
+            title,
+            venue,
+            startDate,
+            endDate,
+            dateRangeText,
+            dateRangeLong,
+            picProfiles: [],
+            tasks: [],
+          };
+          state.projects.push(newProj);
+          state.activeProjectId = newProj.id;
+          notifyWorkspaceUpdate(t('toastProjCreated'), false);
+        }
+
+        document.getElementById('modal-project')?.classList.add('hidden');
+        saveLocalWs();
+        syncWsToCloud();
+        renderAll();
+      });
+
+      document.getElementById('btn-s4-add-task')?.addEventListener('click', () => openTaskModal(null));
+      document.getElementById('btn-s4-reset-area')?.addEventListener('click', () => {
+        state.s4AreaFilter = 'Semua Area';
+        renderScreen4();
+      });
+
+      document.getElementById('s4-search-input')?.addEventListener('input', (e) => {
+        state.s4Search = e.target.value || '';
+        renderScreen4();
+      });
+
+      document.querySelectorAll('.s4-status-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.s4StatusFilter = btn.getAttribute('data-s4-status') || 'Semua';
+          renderScreen4();
+        });
+      });
+
+      document.getElementById('btn-close-task-modal')?.addEventListener('click', () => {
+        document.getElementById('modal-task')?.classList.add('hidden');
+      });
+
+      document.getElementById('task-note')?.addEventListener('input', (e) => {
+        const cl = clampNoteWords(e.target.value);
+        if (e.target.value !== cl.text) e.target.value = cl.text;
+        const wc = document.getElementById('task-modal-wc');
+        if (wc) wc.textContent = t('wordCount', cl.count, MAX_NOTE_WORDS);
+      });
+
+      document.getElementById('task-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const proj = getActiveProject();
+        if (!proj) return;
+        const editId = (document.getElementById('task-edit-id') && document.getElementById('task-edit-id').value) || '';
+        const area = (((document.getElementById('task-area') && document.getElementById('task-area').value) || 'Umum').trim()) || 'Umum';
+        const name = (((document.getElementById('task-name') && document.getElementById('task-name').value) || '').trim());
+        const pic = (((document.getElementById('task-pic') && document.getElementById('task-pic').value) || '-').trim()) || '-';
+        const status = (document.getElementById('task-status') && document.getElementById('task-status').value) || 'Belum Mulai';
+        const note = clampNoteWords((document.getElementById('task-note') && document.getElementById('task-note').value) || '').text;
+        if (!name) return;
+
+        if (editId) {
+          const item = proj.tasks.find((itemTask) => itemTask.id === editId);
+          if (item) {
+            item.area = area;
+            item.name = name;
+            item.pic = pic;
+            item.status = status;
+            item.note = note;
+          }
+        } else {
+          proj.tasks.push({
+            id: `task-${Date.now()}`,
+            area,
+            name,
+            pic,
+            role: 'Tim Event',
+            status,
+            note,
+          });
+        }
+
+        const after = calcStats(proj.tasks);
+        document.getElementById('modal-task')?.classList.add('hidden');
+        saveLocalWs();
+        syncWsToCloud();
+        renderAll();
+        notifyWorkspaceUpdate(t('toastProgressUp', proj.title, after.percent, after.done, after.total), false);
+      });
+
+      document.getElementById('btn-s5-add-pic')?.addEventListener('click', () => openPicModal('', '', ''));
+      document.getElementById('btn-close-pic-modal')?.addEventListener('click', () => {
+        document.getElementById('modal-pic')?.classList.add('hidden');
+      });
+
+      document.getElementById('pic-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const proj = getActiveProject();
+        if (!proj) return;
+        const origName = (((document.getElementById('pic-orig-name') && document.getElementById('pic-orig-name').value) || '').trim());
+        const newName = (((document.getElementById('pic-name') && document.getElementById('pic-name').value) || '').trim());
+        const newRole = (((document.getElementById('pic-role') && document.getElementById('pic-role').value) || 'Tim Event').trim()) || 'Tim Event';
+        const newArea = (((document.getElementById('pic-area') && document.getElementById('pic-area').value) || 'Umum').trim()) || 'Umum';
+        if (!newName) return;
+
+        if (!Array.isArray(proj.picProfiles)) proj.picProfiles = [];
+        if (origName) {
+          const idx = proj.picProfiles.findIndex((p) => p.name === origName);
+          if (idx >= 0) proj.picProfiles[idx] = { name: newName, role: newRole, area: newArea };
+          else proj.picProfiles.push({ name: newName, role: newRole, area: newArea });
+          (proj.tasks || []).forEach((itemTask) => {
+            if (itemTask.pic === origName) {
+              itemTask.pic = newName;
+              itemTask.role = newRole;
+            }
+          });
+        } else {
+          if (!proj.picProfiles.some((p) => p.name === newName)) {
+            proj.picProfiles.push({ name: newName, role: newRole, area: newArea });
+          }
+        }
+
+        document.getElementById('modal-pic')?.classList.add('hidden');
+        saveLocalWs();
+        syncWsToCloud();
+        renderAll();
+        notifyWorkspaceUpdate(t('toastPicSaved'), false);
+      });
+
+      document.getElementById('btn-copy-wa-s5')?.addEventListener('click', () => {
+        copyWaReport();
+      });
+    }
+
+    window.__onKlarinFirebaseReady = function () {
+      initFirebase();
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedLang = localStorage.getItem('klarin_lang');
+        if (savedLang === 'id' || savedLang === 'en') {
+          state.lang = savedLang;
+        }
+
+        const savedWs = localStorage.getItem('klarin_active_ws_id') || USER_FIREBASE_CONFIG.workspaceId || 'Maximum-Event';
+        state.workspaceId = savedWs;
+        const loaded = loadLocalWs(savedWs);
+        state.projects = loaded.projects;
+        state.activeProjectId = loaded.activeProjectId;
+        state.deletedProjectIds = loaded.deletedProjectIds;
+        state.members = loaded.members;
+        state.pendingAcc = loaded.pendingAcc;
+        state.approvedEmails = loaded.approvedEmails;
+        state.originalOwnerEmail = loaded.originalOwnerEmail;
+        state.notif = loaded.notif;
+
+        bindEvents();
+        switchScreen(2);
+
+        if (window.__KLARIN_FIREBASE__) {
+          initFirebase();
+        }
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
