@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <!-- Viewport mobile-first dengan dukungan safe-area untuk iOS & Android -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KLARIN — EventLoad Tracker</title>
@@ -10,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Firebase Modular SDK v11.6.1 (Auth + Firestore) -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     import {
@@ -92,46 +90,21 @@
   <div id="app-shell" class="w-full max-w-[440px] min-h-screen sm:min-h-[820px] sm:h-[92vh] sm:max-h-[900px] bg-[#0F223D] sm:rounded-[34px] shadow-2xl border border-white/10 flex flex-col overflow-hidden relative">
     <main id="main-scroll" class="flex-1 overflow-y-auto overflow-x-hidden pb-24">
 
-      <!-- =====================================================================
-           LAYAR 1: LOGIN GOOGLE (ID/EN) + WAVE HERO + KARTU MASUK
-           ===================================================================== -->
+      <!-- LAYAR 1: MASUK AKUN -->
       <section id="screen-1" class="min-h-full flex flex-col bg-[#F4F6F9] text-slate-900">
-        <!-- Bagian Atas Biru Tua (#0F223D) dengan Aksen Hijau & Gelombang ke Canvas Terang -->
         <div class="relative bg-[#0F223D] text-white px-4 pt-4 pb-14 overflow-hidden">
-          <!-- Dekorasi Cahaya Emerald Halus di Sudut -->
           <div class="pointer-events-none absolute -right-12 -bottom-10 w-44 h-44 rounded-full bg-emerald-500/20 blur-xl"></div>
 
-          <!-- Bar Atas: Brand + Switcher ID | EN + Roda Bergerigi Setting Cloud -->
           <div class="relative z-10 flex items-center justify-between gap-2">
             <span class="text-[11px] font-extrabold tracking-wider uppercase text-white truncate">
               KLARIN • EVENTLOAD TRACKER
             </span>
             <div class="flex items-center gap-1.5 shrink-0">
               <div class="inline-flex rounded-xl bg-white/10 p-0.5 border border-white/15" role="group" aria-label="Language Switcher">
-                <button
-                  id="btn-lang-id"
-                  type="button"
-                  data-lang="id"
-                  class="lang-btn min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-[#0F223D] transition"
-                >
-                  ID
-                </button>
-                <button
-                  id="btn-lang-en"
-                  type="button"
-                  data-lang="en"
-                  class="lang-btn min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-blue-100 hover:text-white transition"
-                >
-                  EN
-                </button>
+                <button id="btn-lang-id" type="button" data-lang="id" class="lang-btn min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-[#0F223D] transition">ID</button>
+                <button id="btn-lang-en" type="button" data-lang="en" class="lang-btn min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-blue-100 hover:text-white transition">EN</button>
               </div>
-              <button
-                id="btn-open-cloud"
-                type="button"
-                title="Setting Cloud"
-                aria-label="Setting Cloud"
-                class="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition"
-              >
+              <button id="btn-open-cloud" type="button" title="Setting Cloud" aria-label="Setting Cloud" class="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -140,15 +113,8 @@
             </div>
           </div>
 
-          <!-- Logo Utama KLARIN + Tagline -->
           <div class="relative z-10 flex flex-col items-center justify-center text-center pt-3 pb-1">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="296 372 656 504"
-              role="img"
-              aria-labelledby="logo-title"
-              class="w-36 h-auto mx-auto select-none"
-            >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="296 372 656 504" role="img" aria-labelledby="logo-title" class="w-36 h-auto mx-auto select-none">
               <title id="logo-title">KLARIN logo</title>
               <g fill="#FFFFFF">
                 <path d="M468.3 391.5H557V490.5L530.8 522.5V417.7H494V568L468.3 599.5Z"/>
@@ -167,22 +133,15 @@
               EVENT/PROJECT LOADING TRACKER
             </p>
             <p id="s1-tagline" class="text-xs font-medium text-blue-100 mt-1">
-              Sistem Pelacak Progres Event & Beban Kerja
+              Sistem pelacak progres event & beban kerja untuk memantau setiap tugas dan project secara real-time.
             </p>
           </div>
 
-          <!-- SVG Gelombang Transisi ke Latar #F4F6F9 -->
-          <svg
-            viewBox="0 0 440 48"
-            preserveAspectRatio="none"
-            class="pointer-events-none absolute left-0 right-0 bottom-0 w-full h-11 text-[#F4F6F9]"
-            aria-hidden="true"
-          >
+          <svg viewBox="0 0 440 48" preserveAspectRatio="none" class="pointer-events-none absolute left-0 right-0 bottom-0 w-full h-11 text-[#F4F6F9]" aria-hidden="true">
             <path fill="currentColor" d="M0,22 C110,48 250,0 440,28 L440,48 L0,48 Z"></path>
           </svg>
         </div>
 
-        <!-- Bagian Bawah Terang: Sambutan & Tombol Masuk -->
         <div class="px-4 pt-2 pb-6 flex-1 flex flex-col justify-between space-y-4">
           <div class="bg-white text-slate-900 rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3.5">
             <div class="space-y-1">
@@ -197,43 +156,18 @@
               </p>
             </div>
 
-            <!-- Input Opsional Nama & Email untuk Masuk di Perangkat Ini (Jika Firebase Auth Tidak Aktif/Gagal) -->
-            <div class="space-y-2 pt-1">
-              <input
-                id="s1-manual-name"
-                type="text"
-                placeholder="Nama Anda (opsional, misal: Budi Santoso)"
-                class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F223D]"
-              />
-              <input
-                id="s1-manual-email"
-                type="email"
-                placeholder="Email Anda (opsional, misal: nama@perusahaan.com)"
-                class="w-full min-h-[42px] rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F223D]"
-              />
-            </div>
-
-            <button
-              id="btn-google-signin"
-              type="button"
-              class="min-h-[46px] w-full py-3 px-4 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-sm transition"
-            >
+            <button id="btn-google-signin" type="button" class="min-h-[46px] w-full py-3 px-4 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold flex items-center justify-center gap-2.5 shadow-sm transition">
               <span class="w-5 h-5 rounded-full bg-white text-[#0F223D] font-extrabold text-xs flex items-center justify-center">G</span>
               <span id="s1-google-btn-text">Masuk dengan Google</span>
             </button>
 
-            <button
-              id="btn-guest-enter"
-              type="button"
-              class="min-h-[44px] w-full py-2.5 px-4 rounded-2xl bg-[#F4F6F9] hover:bg-slate-200/80 text-[#0F223D] border border-slate-200 text-xs font-extrabold transition"
-            >
+            <button id="btn-guest-enter" type="button" class="min-h-[44px] w-full py-2.5 px-4 rounded-2xl bg-[#F4F6F9] hover:bg-slate-200/80 text-[#0F223D] border border-slate-200 text-xs font-extrabold transition">
               <span id="s1-guest-btn-text">Masuk sebagai Tamu →</span>
             </button>
 
             <p id="s1-domain-helper" class="hidden text-[10px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-relaxed"></p>
           </div>
 
-          <!-- Indikator Titik & Versi Footer -->
           <div class="text-center space-y-1.5 pb-1">
             <div class="flex items-center justify-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -247,9 +181,7 @@
         </div>
       </section>
 
-      <!-- =====================================================================
-           LAYAR 2: DASHBOARD & ID / AKUN (RUANG KERJA, METRIK, ANGGOTA, NOTIF)
-           ===================================================================== -->
+      <!-- LAYAR 2: BERANDA & RUANG KERJA -->
       <section id="screen-2" class="hidden min-h-full bg-[#F4F6F9]">
         <header class="bg-[#0F223D] text-white px-4 pt-4 pb-5 rounded-b-[28px] flex items-center justify-between gap-2">
           <div class="min-w-0">
@@ -257,25 +189,13 @@
             <p id="s2-ws-subtitle" class="text-xs font-semibold text-blue-200 truncate">Ruang Kerja & Progres</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button
-              id="btn-s2-bell"
-              type="button"
-              aria-label="Notifikasi Progres"
-              class="relative min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition"
-            >
+            <button id="btn-s2-bell" type="button" aria-label="Notifikasi Progres" class="relative min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
               </svg>
-              <span id="s2-notif-badge" class="hidden absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-emerald-500 text-white text-[9px] font-extrabold flex items-center justify-center">
-                !
-              </span>
+              <span id="s2-notif-badge" class="hidden absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-emerald-500 text-white text-[9px] font-extrabold flex items-center justify-center">!</span>
             </button>
-            <button
-              id="btn-s2-cloud-gear"
-              type="button"
-              aria-label="Setting Cloud"
-              class="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition"
-            >
+            <button id="btn-s2-cloud-gear" type="button" aria-label="Setting Cloud" class="min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -285,34 +205,24 @@
         </header>
 
         <div class="px-4 py-4 space-y-3.5">
-          <!-- Kartu Sapaan Pengguna dengan Aksen Gradien Emerald / Navy -->
           <div class="relative bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm overflow-hidden flex items-center justify-between gap-2.5">
             <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-emerald-500/20 via-emerald-400/10 to-transparent"></div>
             <div class="relative z-10 flex items-center gap-3 min-w-0">
-              <div id="s2-avatar" class="w-11 h-11 rounded-full bg-[#0F223D] text-white font-extrabold text-xs flex items-center justify-center shrink-0 ring-2 ring-emerald-500/40">
-                KL
-              </div>
+              <div id="s2-avatar" class="w-11 h-11 rounded-full bg-[#0F223D] text-white font-extrabold text-xs flex items-center justify-center shrink-0 ring-2 ring-emerald-500/40">KL</div>
               <div class="min-w-0">
-                <p id="s2-user-greeting" class="text-sm font-extrabold text-slate-900 truncate">Halo, Pengguna 👋</p>
-                <p id="s2-user-email" class="text-[11px] text-slate-500 truncate">Belum masuk akun</p>
+                <p id="s2-user-greeting" class="text-sm font-extrabold text-slate-900 truncate">Halo, Tamu Lapangan 👋</p>
+                <p id="s2-user-email" class="text-[11px] text-slate-500 truncate">-</p>
                 <div class="flex items-center gap-1.5 mt-1">
-                  <span id="s2-auth-badge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">
-                    Belum Masuk
-                  </span>
+                  <span id="s2-auth-badge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">Mode Tamu</span>
                   <span id="s2-cloud-status" class="text-[10px] font-bold text-slate-400">Cloud Siap</span>
                 </div>
               </div>
             </div>
-            <button
-              id="btn-logout-account"
-              type="button"
-              class="relative z-10 min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 transition"
-            >
+            <button id="btn-logout-account" type="button" class="relative z-10 min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 transition">
               Keluar Akun
             </button>
           </div>
 
-          <!-- Kartu Ruang Kerja Aktif + ID Ruang Tim -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -323,12 +233,10 @@
                 </div>
                 <div class="min-w-0">
                   <p id="s2-ws-kicker" class="text-[11px] font-semibold text-slate-500">Ruang Kerja Aktif</p>
-                  <p id="s2-ws-active-title" class="text-sm font-extrabold text-slate-900 truncate">Belum Terhubung</p>
+                  <p id="s2-ws-active-title" class="text-sm font-extrabold text-slate-900 truncate">Maximum-Event</p>
                 </div>
               </div>
-              <span id="s2-role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
-                Anggota
-              </span>
+              <span id="s2-role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Anggota</span>
             </div>
 
             <div class="flex items-center justify-between gap-2">
@@ -336,39 +244,15 @@
                 <span class="w-2 h-2 rounded-full bg-slate-400"></span>
                 <span>Belum Terhubung</span>
               </span>
-              <span id="s2-ws-id-caption" class="text-[10px] font-bold text-slate-400 truncate">ID: -</span>
+              <span id="s2-ws-id-caption" class="text-[10px] font-bold text-slate-400 truncate">ID: Maximum-Event</span>
             </div>
 
-            <input
-              id="s2-ws-input"
-              type="text"
-              value=""
-              placeholder="Ketik ID Ruang Tim (misal: Tim-Event-A)..."
-              class="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F223D]"
-            />
+            <input id="s2-ws-input" type="text" value="Maximum-Event" placeholder="Contoh: Maximum-Event, Tim-1, Tim-2, maximum, RII" class="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0F223D]" />
 
             <div class="flex items-center gap-2">
-              <button
-                id="btn-masuk-id"
-                type="button"
-                class="min-h-[44px] flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
-              >
-                Masuk
-              </button>
-              <button
-                id="btn-keluar-ws"
-                type="button"
-                class="min-h-[44px] px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
-              >
-                Keluar
-              </button>
-              <button
-                id="btn-hapus-ws-akun"
-                type="button"
-                class="min-h-[44px] px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold border border-rose-200 transition"
-              >
-                Hapus ID
-              </button>
+              <button id="btn-masuk-id" type="button" class="min-h-[44px] flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Masuk</button>
+              <button id="btn-keluar-ws" type="button" class="min-h-[44px] px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Keluar</button>
+              <button id="btn-hapus-ws-akun" type="button" class="min-h-[44px] px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold border border-rose-200 transition">Hapus ID</button>
             </div>
 
             <p id="s2-owner-note" class="text-[11px] text-slate-500 leading-relaxed">
@@ -376,7 +260,6 @@
             </p>
           </div>
 
-          <!-- Kartu Progres Ruang Kerja -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span id="s2-ws-prog-label" class="text-xs font-extrabold text-slate-900">Progres Ruang Kerja</span>
@@ -387,7 +270,6 @@
             </div>
           </div>
 
-          <!-- Grid 3 Kolom Metrik: Project, Tugas, Anggota -->
           <div class="grid grid-cols-3 gap-2.5">
             <button type="button" data-jump-tab="3" class="btn-s2-stat bg-white hover:bg-slate-50 rounded-2xl p-3 border border-slate-200/80 shadow-sm text-center min-h-[76px] flex flex-col items-center justify-center transition">
               <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-1">
@@ -420,58 +302,30 @@
             </div>
           </div>
 
-          <!-- Kartu Anggota Ruang Kerja + Daftar Lengkap + Kick Khusus Owner + ID Akun -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span id="s2-members-label" class="text-xs font-extrabold text-slate-900">Anggota Ruang Kerja (0)</span>
-              <button
-                id="btn-toggle-members"
-                type="button"
-                class="min-h-[44px] px-2 py-1 rounded-xl text-[11px] font-extrabold text-emerald-600 hover:bg-emerald-50 shrink-0 transition"
-              >
-                Lihat Semua
-              </button>
+              <button id="btn-toggle-members" type="button" class="min-h-[44px] px-2 py-1 rounded-xl text-[11px] font-extrabold text-emerald-600 hover:bg-emerald-50 shrink-0 transition">Lihat Semua</button>
             </div>
 
-            <!-- Baris Avatar Ringkas + Counter +X -->
             <div id="s2-avatar-strip" class="flex items-center gap-2"></div>
-
-            <!-- Daftar Anggota Lengkap (Collapsible, Kick Khusus Owner) -->
             <div id="s2-members-list" class="hidden pt-2 border-t border-slate-100 space-y-1.5"></div>
 
-            <!-- Panel Per-Akun: ID Milik Anda & ID Pernah Di-Join -->
             <div id="s2-account-menus" class="pt-2 border-t border-slate-100 space-y-2">
-              <button
-                id="btn-toggle-owned"
-                type="button"
-                class="w-full min-h-[44px] flex items-center justify-between py-1 text-left"
-              >
-                <span id="s2-owned-label" class="text-xs font-extrabold text-slate-800">
-                  ID Milik Anda (0)
-                </span>
-                <span id="s2-owned-chevron" class="text-[11px] font-bold text-slate-500">
-                  Lihat v
-                </span>
+              <button id="btn-toggle-owned" type="button" class="w-full min-h-[44px] flex items-center justify-between py-1 text-left">
+                <span id="s2-owned-label" class="text-xs font-extrabold text-slate-800">ID Milik Anda (0)</span>
+                <span id="s2-owned-chevron" class="text-[11px] font-bold text-slate-500">Lihat v</span>
               </button>
               <div id="s2-owned-list" class="hidden space-y-1.5"></div>
 
-              <button
-                id="btn-toggle-joined"
-                type="button"
-                class="w-full min-h-[44px] flex items-center justify-between py-1 text-left"
-              >
-                <span id="s2-joined-label" class="text-xs font-extrabold text-slate-800">
-                  ID Pernah Di-Join (0)
-                </span>
-                <span id="s2-joined-chevron" class="text-[11px] font-bold text-slate-500">
-                  Lihat v
-                </span>
+              <button id="btn-toggle-joined" type="button" class="w-full min-h-[44px] flex items-center justify-between py-1 text-left">
+                <span id="s2-joined-label" class="text-xs font-extrabold text-slate-800">ID Pernah Di-Join (0)</span>
+                <span id="s2-joined-chevron" class="text-[11px] font-bold text-slate-500">Lihat v</span>
               </button>
               <div id="s2-joined-list" class="hidden space-y-1.5"></div>
             </div>
           </div>
 
-          <!-- Kartu Notifikasi Progres ID Aktif -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -482,147 +336,80 @@
                 </div>
                 <div class="min-w-0">
                   <h3 id="s2-notif-heading" class="text-xs font-extrabold text-slate-900">Notifikasi Progres</h3>
-                  <p id="s2-notif-desc" class="text-[11px] text-slate-500 truncate">
-                    Aktif saat bergabung & membuka ruang ID ini saat progres berubah.
-                  </p>
+                  <p id="s2-notif-desc" class="text-[11px] text-slate-500 truncate">Aktif saat bergabung & membuka ruang ID ini saat progres berubah.</p>
                 </div>
               </div>
 
-              <!-- Toggle Switch Utama Notifikasi -->
-              <button
-                id="btn-notif-master-toggle"
-                type="button"
-                role="switch"
-                aria-checked="true"
-                aria-label="Toggle Notifikasi Progres"
-                class="min-w-[52px] min-h-[32px] w-12 h-7 rounded-full bg-emerald-500 p-0.5 transition flex items-center shrink-0"
-              >
+              <button id="btn-notif-master-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle Notifikasi Progres" class="min-w-[52px] min-h-[32px] w-12 h-7 rounded-full bg-emerald-500 p-0.5 transition flex items-center shrink-0">
                 <span id="s2-notif-switch-thumb" class="w-6 h-6 rounded-full bg-white shadow transform translate-x-5 transition"></span>
               </button>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
-              <button id="btn-notif-sound" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-600 transition">
-                Bunyi ON
-              </button>
-              <button id="btn-notif-vibrate" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-600 transition">
-                Getar ON
-              </button>
-              <button id="btn-notif-mute" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 transition">
-                Mute OFF
-              </button>
-              <button id="btn-notif-push" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 transition">
-                Notif HP
-              </button>
+              <button id="btn-notif-sound" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-600 transition">Bunyi ON</button>
+              <button id="btn-notif-vibrate" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white border border-emerald-600 transition">Getar ON</button>
+              <button id="btn-notif-mute" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 transition">Mute OFF</button>
+              <button id="btn-notif-push" type="button" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 transition">Notif HP</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- =====================================================================
-           LAYAR 3: DATA TUGAS & PROJECT
-           ===================================================================== -->
+      <!-- LAYAR 3: DATA TUGAS & PROJECT -->
       <section id="screen-3" class="hidden min-h-full bg-[#F4F6F9]">
         <header class="bg-[#0F223D] text-white px-4 pt-4 pb-5 rounded-b-[28px] flex items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 id="s3-title" class="text-lg font-extrabold tracking-tight truncate">Data Tugas & Project</h2>
-            <p id="s3-ws-subtitle" class="text-xs font-semibold text-blue-200 truncate">Belum Terhubung</p>
+            <p id="s3-ws-subtitle" class="text-xs font-semibold text-blue-200 truncate">Maximum-Event</p>
           </div>
-          <span id="s3-page-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-white shrink-0">
-            Hal 3 dari 5
-          </span>
+          <span id="s3-page-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-white shrink-0">Hal 3 dari 5</span>
         </header>
 
         <div class="px-4 py-4 space-y-4">
-          <!-- Tombol Aksi Atas: + Project Baru & + Tugas Baru -->
           <div class="grid grid-cols-2 gap-2.5">
-            <button
-              id="btn-s3-new-project"
-              type="button"
-              class="min-h-[44px] py-2.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition"
-            >
-              + Project Baru
-            </button>
-            <button
-              id="btn-s3-new-task"
-              type="button"
-              class="min-h-[44px] py-2.5 px-3 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold shadow-sm transition"
-            >
-              + Tugas Baru
-            </button>
+            <button id="btn-s3-new-project" type="button" class="min-h-[44px] py-2.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">+ Project Baru</button>
+            <button id="btn-s3-new-task" type="button" class="min-h-[44px] py-2.5 px-3 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold shadow-sm transition">+ Tugas Baru</button>
           </div>
 
-          <!-- Project Utama (Sedang Berjalan) -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <h3 id="s3-active-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-                PROJECT UTAMA (SEDANG BERJALAN)
-              </h3>
-              <button
-                id="btn-s3-delete-active"
-                type="button"
-                class="min-h-[44px] px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold border border-rose-200 transition"
-              >
-                Hapus
-              </button>
+              <h3 id="s3-active-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">PROJECT UTAMA (SEDANG BERJALAN)</h3>
+              <button id="btn-s3-delete-active" type="button" class="min-h-[44px] px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold border border-rose-200 transition">Hapus</button>
             </div>
             <div id="s3-active-card"></div>
           </div>
 
-          <!-- Event Lainnya / Agenda -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
-              <h3 id="s3-other-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-                EVENT LAINNYA / AGENDA
-              </h3>
+              <h3 id="s3-other-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">EVENT LAINNYA / AGENDA</h3>
               <span id="s3-other-count" class="text-[11px] font-bold text-slate-400">0 Event</span>
             </div>
             <div id="s3-other-list" class="space-y-2"></div>
           </div>
 
-          <!-- Progres per Area -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h3 id="s3-area-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 truncate">
-                PROGRES PER AREA (PROJECT)
-              </h3>
-              <button
-                id="btn-s3-open-tasks"
-                type="button"
-                class="min-h-[44px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold text-emerald-600 hover:bg-emerald-50 shrink-0"
-              >
-                Buka Tugas →
-              </button>
+              <h3 id="s3-area-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 truncate">PROGRES PER AREA</h3>
+              <button id="btn-s3-open-tasks" type="button" class="min-h-[44px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold text-emerald-600 hover:bg-emerald-50 shrink-0">Buka Tugas →</button>
             </div>
             <div id="s3-area-list" class="space-y-2.5"></div>
           </div>
 
-          <!-- Kolom Pencarian Cepat di Bagian Bawah -->
-          <input
-            id="s3-search-input"
-            type="search"
-            placeholder="Cari tugas, area, project..."
-            class="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0F223D]"
-          />
+          <input id="s3-search-input" type="search" placeholder="Cari tugas, area, project..." class="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0F223D]" />
         </div>
       </section>
 
-      <!-- =====================================================================
-           LAYAR 4: KELOLA & UPDATE TUGAS
-           ===================================================================== -->
+      <!-- LAYAR 4: KELOLA & UPDATE TUGAS -->
       <section id="screen-4" class="hidden min-h-full bg-[#F4F6F9]">
         <header class="bg-[#0F223D] text-white px-4 pt-4 pb-5 rounded-b-[28px] flex items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 id="s4-title" class="text-lg font-extrabold tracking-tight truncate">Kelola & Update Tugas</h2>
-            <p id="s4-project-subtitle" class="text-xs font-semibold text-blue-200 truncate">Belum ada project</p>
+            <p id="s4-project-subtitle" class="text-xs font-semibold text-blue-200 truncate">-</p>
           </div>
-          <span id="s4-page-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-white shrink-0">
-            Hal 4 dari 5
-          </span>
+          <span id="s4-page-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-white shrink-0">Hal 4 dari 5</span>
         </header>
 
         <div class="px-4 py-4 space-y-3.5">
-          <!-- Ringkasan Project Aktif + Circular Progress Ring -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
             <div class="min-w-0">
               <h3 id="s4-proj-title" class="text-sm font-extrabold text-slate-900 truncate">Belum ada project</h3>
@@ -637,83 +424,45 @@
                 </svg>
                 <span id="s4-ring-text" class="absolute text-[11px] font-extrabold text-slate-800">0%</span>
               </div>
-              <button
-                id="btn-s4-add-task"
-                type="button"
-                class="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
-              >
-                + Tugas
-              </button>
+              <button id="btn-s4-add-task" type="button" class="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">+ Tugas</button>
             </div>
           </div>
 
-          <!-- Progres per Area -->
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
-              <h3 id="s4-area-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
-                PROGRES PER AREA
-              </h3>
-              <button id="btn-s4-reset-area" type="button" class="min-h-[44px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold text-emerald-600 hover:bg-emerald-50">
-                Lihat Semua
-              </button>
+              <h3 id="s4-area-heading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">PROGRES PER AREA</h3>
+              <button id="btn-s4-reset-area" type="button" class="min-h-[44px] px-2.5 py-1 rounded-xl text-[11px] font-extrabold text-emerald-600 hover:bg-emerald-50">Lihat Semua</button>
             </div>
             <div id="s4-area-cards" class="space-y-2"></div>
           </div>
 
-          <!-- Pencarian -->
-          <input
-            id="s4-search-input"
-            type="search"
-            placeholder="Cari tugas, area, PIC, atau catatan..."
-            class="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0F223D]"
-          />
+          <input id="s4-search-input" type="search" placeholder="Cari tugas, area, PIC, atau catatan..." class="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0F223D]" />
 
-          <!-- 4 Pill Filter Status -->
           <div class="grid grid-cols-4 gap-1.5">
-            <button type="button" data-s4-status="Semua" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold bg-[#0F223D] text-white leading-tight text-center transition">
-              Semua (0)
-            </button>
-            <button type="button" data-s4-status="Belum Mulai" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition">
-              Belum Mulai (0)
-            </button>
-            <button type="button" data-s4-status="Sedang Jalan" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition">
-              Sedang Jalan (0)
-            </button>
-            <button type="button" data-s4-status="Selesai" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition">
-              Selesai (0)
-            </button>
+            <button type="button" data-s4-status="Semua" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold bg-[#0F223D] text-white leading-tight text-center transition">Semua (0)</button>
+            <button type="button" data-s4-status="Belum Mulai" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition">Belum Mulai (0)</button>
+            <button type="button" data-s4-status="Sedang Jalan" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition">Sedang Jalan (0)</button>
+            <button type="button" data-s4-status="Selesai" class="s4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition">Selesai (0)</button>
           </div>
 
-          <!-- Daftar Kartu Tugas -->
           <div id="s4-task-list" class="space-y-2.5"></div>
         </div>
       </section>
 
-      <!-- =====================================================================
-           LAYAR 5: REKAPAN PROJECT & BEBAN KERJA PER PIC + WHATSAPP
-           ===================================================================== -->
+      <!-- LAYAR 5: REKAPAN PROJECT -->
       <section id="screen-5" class="hidden min-h-full bg-[#F4F6F9]">
         <header class="bg-[#0F223D] text-white px-4 pt-4 pb-5 rounded-b-[28px] flex items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 id="s5-title" class="text-lg font-extrabold tracking-tight truncate">Rekapan Project</h2>
-            <p id="s5-ws-subtitle" class="text-xs font-semibold text-blue-200 truncate">Belum Terhubung</p>
+            <p id="s5-ws-subtitle" class="text-xs font-semibold text-blue-200 truncate">Maximum-Event</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button
-              id="btn-s5-add-pic"
-              type="button"
-              class="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold"
-            >
-              + PIC
-            </button>
-            <span id="s5-page-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-white">
-              Hal 5 dari 5
-            </span>
+            <button id="btn-s5-add-pic" type="button" class="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">+ PIC</button>
+            <span id="s5-page-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white/15 text-white">Hal 5 dari 5</span>
           </div>
         </header>
 
         <div class="px-4 py-4 space-y-4">
-          <!-- Kartu Ringkasan Event + Lingkaran Persentase -->
           <div id="s5-project-summary-card" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
             <div class="min-w-0">
               <h3 id="s5-proj-title" class="text-sm font-extrabold text-slate-900 truncate">Belum ada project</h3>
@@ -729,30 +478,21 @@
             </div>
           </div>
 
-          <!-- Header Rekap Beban Kerja per PIC -->
           <div class="flex items-center justify-between">
-            <h3 id="s5-pic-heading" class="text-xs font-extrabold text-slate-900">
-              Rekap Beban Kerja per PIC
-            </h3>
+            <h3 id="s5-pic-heading" class="text-xs font-extrabold text-slate-900">Rekap Beban Kerja per PIC</h3>
             <span id="s5-pic-count-badge" class="text-[11px] font-bold text-slate-500">0 PIC</span>
           </div>
 
           <div id="s5-pic-list" class="space-y-3"></div>
 
-          <button
-            id="btn-copy-wa-s5"
-            type="button"
-            class="min-h-[48px] w-full py-3.5 px-4 rounded-2xl bg-[#10B981] hover:bg-[#059669] text-white text-sm font-extrabold shadow-md transition"
-          >
+          <button id="btn-copy-wa-s5" type="button" class="min-h-[48px] w-full py-3.5 px-4 rounded-2xl bg-[#10B981] hover:bg-[#059669] text-white text-sm font-extrabold shadow-md transition">
             Salin Laporan WA 📋
           </button>
         </div>
       </section>
     </main>
 
-    <!-- =====================================================================
-         NAVIGASI BAWAH 5 TAB (AKUN, BERANDA, PROJECT, TUGAS, LAPORAN)
-         ===================================================================== -->
+    <!-- NAVIGASI BAWAH 5 TAB -->
     <nav aria-label="Main Navigation" class="bg-white border-t border-slate-200 px-1.5 pt-1.5 pb-safe grid grid-cols-5 gap-1 shrink-0">
       <button type="button" data-screen="1" class="nav-5-btn min-h-[44px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[#059669] bg-emerald-50/80 font-extrabold transition">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -790,9 +530,7 @@
       </button>
     </nav>
 
-    <!-- =====================================================================
-         MODAL SETTING CLOUD
-         ===================================================================== -->
+    <!-- MODAL SETTING CLOUD -->
     <div id="modal-cloud" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3">
       <div class="bg-white w-full max-w-[410px] rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
         <div class="flex items-center justify-between">
@@ -800,9 +538,7 @@
             <h3 id="modal-cloud-title" class="text-base font-extrabold text-slate-900">Setting Cloud</h3>
             <p id="modal-cloud-sub" class="text-[11px] text-slate-500">Firebase klarinapplication • G-55PJXL53H1</p>
           </div>
-          <button id="btn-close-cloud" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
-            Tutup
-          </button>
+          <button id="btn-close-cloud" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Tutup</button>
         </div>
 
         <form id="cloud-config-form" class="space-y-2.5">
@@ -838,34 +574,28 @@
               <input id="cfg-measurementId" type="text" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono" />
             </div>
           </div>
-          <button id="btn-save-cloud" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold transition">
-            Simpan & Hubungkan Cloud
-          </button>
+          <button id="btn-save-cloud" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold transition">Simpan & Hubungkan Cloud</button>
         </form>
       </div>
     </div>
 
-    <!-- =====================================================================
-         MODAL BUAT / EDIT PROJECT EVENT
-         ===================================================================== -->
+    <!-- MODAL BUAT / EDIT PROJECT -->
     <div id="modal-project" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3">
       <div class="bg-white w-full max-w-[410px] rounded-3xl p-5 shadow-2xl space-y-3.5">
         <div class="flex items-center justify-between">
           <h3 id="modal-project-title" class="text-base font-extrabold text-slate-900">+ Project Baru</h3>
-          <button id="btn-close-project-modal" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
-            Tutup
-          </button>
+          <button id="btn-close-project-modal" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Tutup</button>
         </div>
 
         <form id="project-form" class="space-y-3">
           <input id="proj-edit-id" type="hidden" />
           <div>
             <label id="lbl-proj-title" class="block text-xs font-bold text-slate-700 mb-1">Nama Event / Project</label>
-            <input id="proj-title" type="text" required placeholder="Contoh: Event Loading" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+            <input id="proj-title" type="text" required placeholder="Contoh: Event Tahunan" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
           </div>
           <div>
             <label id="lbl-proj-venue" class="block text-xs font-bold text-slate-700 mb-1">Lokasi / Venue</label>
-            <input id="proj-venue" type="text" required placeholder="Contoh: Hall Utama" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+            <input id="proj-venue" type="text" required placeholder="Contoh: Convention Hall" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
@@ -877,26 +607,18 @@
               <input id="proj-end-date" type="date" required class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
             </div>
           </div>
-          <p id="proj-date-preview" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl">
-            📅 20–25 Des 2026
-          </p>
-          <button id="btn-save-project" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
-            Simpan Project
-          </button>
+          <p id="proj-date-preview" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl"></p>
+          <button id="btn-save-project" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Simpan Project</button>
         </form>
       </div>
     </div>
 
-    <!-- =====================================================================
-         MODAL TAMBAH / EDIT TUGAS
-         ===================================================================== -->
+    <!-- MODAL TAMBAH / EDIT TUGAS -->
     <div id="modal-task" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3">
       <div class="bg-white w-full max-w-[410px] rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
         <div class="flex items-center justify-between">
           <h3 id="modal-task-title" class="text-base font-extrabold text-slate-900">+ Tugas Baru</h3>
-          <button id="btn-close-task-modal" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
-            Tutup
-          </button>
+          <button id="btn-close-task-modal" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Tutup</button>
         </div>
 
         <form id="task-form" class="space-y-3">
@@ -907,7 +629,7 @@
           </div>
           <div>
             <label id="lbl-task-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Tugas</label>
-            <input id="task-name" type="text" required placeholder="Contoh: Setup Rigging" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+            <input id="task-name" type="text" required placeholder="Contoh: Pemasangan Rigging" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
@@ -930,23 +652,17 @@
             </div>
             <textarea id="task-note" rows="2" placeholder="Catatan singkat (maks. 100 kata)..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"></textarea>
           </div>
-          <button id="btn-save-task" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold transition">
-            Simpan Tugas
-          </button>
+          <button id="btn-save-task" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-[#0F223D] hover:bg-[#162E4E] text-white text-xs font-extrabold transition">Simpan Tugas</button>
         </form>
       </div>
     </div>
 
-    <!-- =====================================================================
-         MODAL TAMBAH / EDIT PROFIL PIC
-         ===================================================================== -->
+    <!-- MODAL TAMBAH / EDIT PROFIL PIC -->
     <div id="modal-pic" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3">
       <div class="bg-white w-full max-w-[410px] rounded-3xl p-5 shadow-2xl space-y-3.5">
         <div class="flex items-center justify-between">
           <h3 id="modal-pic-title" class="text-base font-extrabold text-slate-900">Tambah PIC</h3>
-          <button id="btn-close-pic-modal" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
-            Tutup
-          </button>
+          <button id="btn-close-pic-modal" type="button" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Tutup</button>
         </div>
 
         <form id="pic-form" class="space-y-3">
@@ -963,19 +679,15 @@
             <label id="lbl-pic-area" class="block text-xs font-bold text-slate-700 mb-1">Area Utama</label>
             <input id="pic-area" type="text" placeholder="Area Utama" class="w-full min-h-[44px] rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
           </div>
-          <button id="btn-save-pic" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
-            Simpan PIC
-          </button>
+          <button id="btn-save-pic" type="submit" class="min-h-[44px] w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Simpan PIC</button>
         </form>
       </div>
     </div>
 
-    <!-- TOAST NOTIFIKASI -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-full max-w-[400px] px-3 pointer-events-none space-y-2"></div>
   </div>
 
   <script>
-    // Konfigurasi Firebase bawaan untuk proyek klarinapplication
     const USER_FIREBASE_CONFIG = {
       apiKey: 'AIzaSyDSQkE_GDnSp2ge7-wqnmfq1rDvOoKoErw',
       authDomain: 'klarinapplication.firebaseapp.com',
@@ -984,13 +696,12 @@
       messagingSenderId: '1059045756605',
       appId: '1:1059045756605:web:befd4ac56a348073ab71d4',
       measurementId: 'G-55PJXL53H1',
-      workspaceId: '',
+      workspaceId: 'Maximum-Event',
     };
 
     const MAX_NOTE_WORDS = 100;
     const STATUS_LIST = ['Belum Mulai', 'Sedang Jalan', 'Selesai'];
 
-    // Kamus terjemahan Bahasa Indonesia (ID) dan English (EN)
     const I18N = {
       id: {
         tagline: 'Sistem pelacak progres event & beban kerja untuk memantau setiap tugas dan project secara real-time.',
@@ -1002,13 +713,9 @@
         guestBtn: 'Masuk sebagai Tamu →',
         stepLabel: 'KLARIN Application v2.0 • Langkah 1 dari 5',
         nav: { 2: 'Beranda', 3: 'Project', 4: 'Tugas', 5: 'Laporan', 1: 'Akun' },
-        statusText: {
-          'Belum Mulai': 'Belum Mulai',
-          'Sedang Jalan': 'Sedang Jalan',
-          Selesai: 'Selesai',
-        },
+        statusText: { 'Belum Mulai': 'Belum Mulai', 'Sedang Jalan': 'Sedang Jalan', Selesai: 'Selesai' },
         copyWa: 'Salin Laporan WA 📋',
-        toastGoogle: 'Masuk akun berhasil',
+        toastGoogle: 'Masuk Google berhasil',
         toastGuest: 'Masuk sebagai Tamu',
         toastLang: 'Bahasa diubah ke Indonesia (ID)',
         toastLogout: 'Keluar dari akun',
@@ -1027,7 +734,7 @@
         toastProgressUp: (title, pct, done, total) => `Progres ${title}: ${pct}% (${done}/${total} Selesai)`,
         toastCloudUpdate: (actor, wsId, title, pct, done, total) =>
           `Notif [${wsId}] • ${actor} mengupdate ${title}: ${pct}% (${done}/${total} Selesai)`,
-        toastWsRemovedAccount: (id) => `ID "${id}" dihapus dari perangkat/akun ini`,
+        toastWsRemovedAccount: (id) => `ID "${id}" dihapus dari akun ini`,
         toastMuteOn: 'Mode Mute aktif',
         toastMuteOff: 'Mode Mute nonaktif',
         toastPushUnsupported: 'Browser tidak mendukung Notif HP',
@@ -1036,25 +743,21 @@
         s2Title: 'Dashboard',
         s2Subtitle: 'Ruang Kerja & Progres',
         pageOf5: (n) => `Hal ${n} dari 5`,
-        unauthenticatedName: 'Belum Masuk Akun',
-        unauthenticatedEmail: 'Silakan masuk di halaman Akun',
-        badgeUnauthenticated: 'Belum Masuk',
-        guestRoleName: 'Tamu',
-        guestEmail: 'mode.tamu@lokal',
+        defaultGuestName: 'Mode Lokal / Tamu',
+        guestRoleName: 'Tamu Lapangan',
         greetingUser: (name) => `Halo, ${name} 👋`,
         badgeGuest: 'Mode Tamu',
-        badgeGoogle: 'Terhubung Akun',
+        badgeGoogle: 'Terhubung Google',
         logoutAccount: 'Keluar Akun',
         wsKicker: 'Ruang Kerja Aktif',
-        wsNotJoinedTitle: 'Belum Terhubung',
         roleOwner: 'Owner',
         roleMember: 'Anggota',
         wsConnected: 'Terhubung ke Workspace Aktif',
         wsDisconnected: 'Belum Terhubung',
-        wsIdCaption: (id) => (id ? `ID: ${id}` : 'ID: -'),
+        wsIdCaption: (id) => `ID: ${id}`,
         cloudLive: 'Cloud Live',
         cloudReady: 'Cloud Siap',
-        wsPlaceholder: 'Ketik ID Ruang Tim (misal: Tim-Event-A)...',
+        wsPlaceholder: 'Contoh: Maximum-Event, Tim-1, Tim-2, maximum, RII',
         btnMasuk: 'Masuk',
         btnKeluar: 'Keluar',
         btnHapusId: 'Hapus ID',
@@ -1093,7 +796,7 @@
         btnDelete: 'Hapus',
         s3OtherHeading: 'EVENT LAINNYA / AGENDA',
         eventCount: (n) => `${n} Event`,
-        noActiveProject: 'Belum ada project. Klik + Project Baru untuk memulai.',
+        noActiveProject: 'Belum ada project aktif.',
         noOtherEvents: 'Belum ada event agenda lainnya.',
         noAreas: 'Belum ada data area pada project ini.',
         doneOfTotalPct: (done, total, pct) => `${done} dari ${total} Selesai (${pct}%)`,
@@ -1107,8 +810,6 @@
         openTasks: 'Buka Tugas →',
         s3SearchPlaceholder: 'Cari tugas, area, project...',
         s4Title: 'Kelola & Update Tugas',
-        s4NoProjectTitle: 'Belum ada project',
-        s4NoProjectMeta: 'Buat project terlebih dahulu di tab Project',
         btnAddTaskShort: '+ Tugas',
         s4AreaHeading: 'PROGRES PER AREA',
         allAreas: 'Lihat Semua',
@@ -1132,16 +833,16 @@
         modalProjNew: '+ Project Baru',
         modalProjEdit: 'Edit Project',
         lblProjTitle: 'Nama Event / Project',
-        phProjTitle: 'Contoh: Event Loading',
+        phProjTitle: 'Contoh: Event Tahunan',
         lblProjVenue: 'Lokasi / Venue',
-        phProjVenue: 'Contoh: Hall Utama',
+        phProjVenue: 'Contoh: Convention Hall',
         btnSaveProj: 'Simpan Project',
         modalTaskNew: '+ Tugas Baru',
         modalTaskEdit: 'Edit Tugas',
         lblTaskArea: 'Area',
         phTaskArea: 'Contoh: Area Utama',
         lblTaskName: 'Nama Tugas',
-        phTaskName: 'Contoh: Setup Rigging',
+        phTaskName: 'Contoh: Pemasangan Rigging',
         lblTaskPic: 'PIC',
         phTaskPic: 'Nama PIC',
         lblTaskStatus: 'Status',
@@ -1177,13 +878,9 @@
         guestBtn: 'Continue as Guest →',
         stepLabel: 'KLARIN Application v2.0 • Step 1 of 5',
         nav: { 2: 'Home', 3: 'Projects', 4: 'Tasks', 5: 'Summary', 1: 'Account' },
-        statusText: {
-          'Belum Mulai': 'Not Started',
-          'Sedang Jalan': 'In Progress',
-          Selesai: 'Completed',
-        },
+        statusText: { 'Belum Mulai': 'Not Started', 'Sedang Jalan': 'In Progress', Selesai: 'Completed' },
         copyWa: 'Copy WA Report 📋',
-        toastGoogle: 'Signed in successfully',
+        toastGoogle: 'Signed in with Google',
         toastGuest: 'Entered as Guest',
         toastLang: 'Language switched to English (EN)',
         toastLogout: 'Signed out of account',
@@ -1202,7 +899,7 @@
         toastProgressUp: (title, pct, done, total) => `${title} progress: ${pct}% (${done}/${total} Completed)`,
         toastCloudUpdate: (actor, wsId, title, pct, done, total) =>
           `Alert [${wsId}] • ${actor} updated ${title}: ${pct}% (${done}/${total} Completed)`,
-        toastWsRemovedAccount: (id) => `ID "${id}" removed from this device/account`,
+        toastWsRemovedAccount: (id) => `ID "${id}" removed from this account`,
         toastMuteOn: 'Mute enabled',
         toastMuteOff: 'Mute disabled',
         toastPushUnsupported: 'Browser does not support mobile push notifications',
@@ -1211,25 +908,21 @@
         s2Title: 'Dashboard',
         s2Subtitle: 'Workspace & Progress',
         pageOf5: (n) => `Page ${n} of 5`,
-        unauthenticatedName: 'Not Signed In',
-        unauthenticatedEmail: 'Please sign in on the Account screen',
-        badgeUnauthenticated: 'Signed Out',
-        guestRoleName: 'Guest',
-        guestEmail: 'guest.mode@local',
+        defaultGuestName: 'Local / Guest Mode',
+        guestRoleName: 'Field Guest',
         greetingUser: (name) => `Hello, ${name} 👋`,
         badgeGuest: 'Guest Mode',
-        badgeGoogle: 'Account Connected',
+        badgeGoogle: 'Google Connected',
         logoutAccount: 'Sign Out',
         wsKicker: 'Active Workspace',
-        wsNotJoinedTitle: 'Not Connected',
         roleOwner: 'Owner',
         roleMember: 'Anggota',
         wsConnected: 'Connected to Active Workspace',
         wsDisconnected: 'Not Connected',
-        wsIdCaption: (id) => (id ? `ID: ${id}` : 'ID: -'),
+        wsIdCaption: (id) => `ID: ${id}`,
         cloudLive: 'Cloud Live',
         cloudReady: 'Cloud Ready',
-        wsPlaceholder: 'Enter Team Room ID (e.g. Event-Team-A)...',
+        wsPlaceholder: 'Example: Maximum-Event, Tim-1, Tim-2, maximum, RII',
         btnMasuk: 'Enter',
         btnKeluar: 'Leave',
         btnHapusId: 'Delete ID',
@@ -1268,7 +961,7 @@
         btnDelete: 'Delete',
         s3OtherHeading: 'OTHER EVENTS / AGENDA',
         eventCount: (n) => `${n} Events`,
-        noActiveProject: 'No project yet. Click + New Project to start.',
+        noActiveProject: 'No active project yet.',
         noOtherEvents: 'No other agenda events.',
         noAreas: 'No area data in this project yet.',
         doneOfTotalPct: (done, total, pct) => `${done} of ${total} Completed (${pct}%)`,
@@ -1282,8 +975,6 @@
         openTasks: 'Open Tasks →',
         s3SearchPlaceholder: 'Search tasks, area, project...',
         s4Title: 'Manage & Update Tasks',
-        s4NoProjectTitle: 'No project yet',
-        s4NoProjectMeta: 'Create a project first in the Projects tab',
         btnAddTaskShort: '+ Task',
         s4AreaHeading: 'PROGRESS BY AREA',
         allAreas: 'View All',
@@ -1307,9 +998,9 @@
         modalProjNew: '+ New Project',
         modalProjEdit: 'Edit Project',
         lblProjTitle: 'Event / Project Name',
-        phProjTitle: 'Example: Event Loading',
+        phProjTitle: 'Example: Annual Event',
         lblProjVenue: 'Location / Venue',
-        phProjVenue: 'Example: Main Hall',
+        phProjVenue: 'Example: Convention Hall',
         btnSaveProj: 'Save Project',
         modalTaskNew: '+ New Task',
         modalTaskEdit: 'Edit Task',
@@ -1499,7 +1190,7 @@
 
     function formatDateShort(startStr, endStr) {
       const months = t('monthsShort');
-      if (!startStr && !endStr) return `20–25 ${months[11]} 2026`;
+      if (!startStr && !endStr) return '';
       const s = startStr ? new Date(startStr + 'T00:00:00') : null;
       const e = endStr ? new Date(endStr + 'T00:00:00') : null;
       if (s && !isNaN(s) && e && !isNaN(e)) {
@@ -1513,7 +1204,7 @@
 
     function formatDateLong(startStr, endStr) {
       const months = t('monthsLong');
-      if (!startStr && !endStr) return `20–25 ${months[11]} 2026`;
+      if (!startStr && !endStr) return '';
       const s = startStr ? new Date(startStr + 'T00:00:00') : null;
       const e = endStr ? new Date(endStr + 'T00:00:00') : null;
       if (s && !isNaN(s) && e && !isNaN(e)) {
@@ -1525,13 +1216,12 @@
       return startStr || endStr;
     }
 
-    // Selalu kosong ([]) secara bawaan tanpa data contoh atau proyek bawaan
     function buildDefaultProjects() {
       return [];
     }
 
     function normalizeMembersForWs(rawMembers, wsId, ownerEmail) {
-      const cleanWs = String(wsId || '').trim();
+      const cleanWs = String(wsId || 'Maximum-Event').trim() || 'Maximum-Event';
       const cleanOwner = String(ownerEmail || '').trim().toLowerCase();
       const arr = Array.isArray(rawMembers) ? rawMembers : [];
       const seenKeys = new Set();
@@ -1566,12 +1256,12 @@
       return normalizeMembersForWs(combined, wsId, ownerEmail);
     }
 
-    // Sesi awal bersih: user null, joinedWorkspace false, projects kosong [], tampil di Screen 1
+    const defaultWs = USER_FIREBASE_CONFIG.workspaceId || 'Maximum-Event';
     const state = {
       screen: 1,
       lang: 'id',
       joinedWorkspace: false,
-      workspaceId: '',
+      workspaceId: defaultWs,
       originalOwnerEmail: '',
       firebaseConfig: { ...USER_FIREBASE_CONFIG },
       user: null,
@@ -1644,19 +1334,16 @@
     }
 
     function getAccountStorageKey() {
-      const email = (state.user && state.user.email ? state.user.email : '').trim().toLowerCase();
-      if (!email) return '';
+      const email = (state.user && state.user.email ? state.user.email : 'guest_local').toLowerCase();
       return `klarin_account_ids_${encodeURIComponent(email)}`;
     }
 
     function readAccountIds() {
-      if (!state.user || state.user.isGuest || !state.user.email) {
+      if (!state.user || state.user.isGuest) {
         return { ownedIds: [], joinedIds: [] };
       }
-      const key = getAccountStorageKey();
-      if (!key) return { ownedIds: [], joinedIds: [] };
       try {
-        const raw = localStorage.getItem(key);
+        const raw = localStorage.getItem(getAccountStorageKey());
         if (!raw) return { ownedIds: [], joinedIds: [] };
         const parsed = JSON.parse(raw);
         return {
@@ -1669,9 +1356,7 @@
     }
 
     function saveAccountWorkspaceRecord(wsId, asOwner) {
-      if (!wsId || !state.user || state.user.isGuest || !state.user.email) return;
-      const key = getAccountStorageKey();
-      if (!key) return;
+      if (!wsId || !state.user || state.user.isGuest) return;
       try {
         const cur = readAccountIds();
         if (!cur.joinedIds.includes(wsId)) cur.joinedIds.push(wsId);
@@ -1680,7 +1365,7 @@
         } else {
           cur.ownedIds = (cur.ownedIds || []).filter((id) => id !== wsId);
         }
-        localStorage.setItem(key, JSON.stringify(cur));
+        localStorage.setItem(getAccountStorageKey(), JSON.stringify(cur));
       } catch (e) {}
     }
 
@@ -1692,15 +1377,14 @@
         localStorage.removeItem(getWsStorageKey(targetWs));
       } catch (e) {}
 
-      if (state.user && !state.user.isGuest && state.user.email) {
+      if (state.user && !state.user.isGuest) {
         try {
-          const key = getAccountStorageKey();
           const cur = readAccountIds();
           const nextRec = {
             ownedIds: (cur.ownedIds || []).filter((id) => id !== targetWs),
             joinedIds: (cur.joinedIds || []).filter((id) => id !== targetWs),
           };
-          if (key) localStorage.setItem(key, JSON.stringify(nextRec));
+          localStorage.setItem(getAccountStorageKey(), JSON.stringify(nextRec));
         } catch (e) {}
       }
 
@@ -1709,12 +1393,9 @@
           unsubscribeSnapshot();
           unsubscribeSnapshot = null;
         }
-        state.workspaceId = '';
         state.joinedWorkspace = false;
-        state.originalOwnerEmail = '';
         state.projects = [];
         state.activeProjectId = null;
-        state.deletedProjectIds = [];
         state.members = [];
       }
 
@@ -1723,31 +1404,30 @@
     }
 
     function getWsStorageKey(wsId) {
-      return `klarin_ws_${encodeURIComponent(String(wsId || '').trim())}`;
+      return `klarin_ws_${encodeURIComponent(wsId || 'Maximum-Event')}`;
     }
 
     function saveLocalWs() {
-      const cleanId = String(state.workspaceId || '').trim();
-      if (!cleanId) return;
       try {
         const payload = {
-          workspaceId: cleanId,
-          originalOwnerEmail: state.originalOwnerEmail || '',
-          projects: Array.isArray(state.projects) ? state.projects : [],
-          activeProjectId: state.activeProjectId || null,
-          deletedProjectIds: Array.isArray(state.deletedProjectIds) ? state.deletedProjectIds : [],
-          members: normalizeMembersForWs(state.members, cleanId, state.originalOwnerEmail),
-          pendingAcc: Array.isArray(state.pendingAcc) ? state.pendingAcc : [],
-          approvedEmails: Array.isArray(state.approvedEmails) ? state.approvedEmails : [],
+          workspaceId: state.workspaceId,
+          originalOwnerEmail: state.originalOwnerEmail,
+          projects: state.projects,
+          activeProjectId: state.activeProjectId,
+          deletedProjectIds: state.deletedProjectIds,
+          members: normalizeMembersForWs(state.members, state.workspaceId, state.originalOwnerEmail),
+          pendingAcc: state.pendingAcc,
+          approvedEmails: state.approvedEmails,
           notif: state.notif,
         };
-        localStorage.setItem(getWsStorageKey(cleanId), JSON.stringify(payload));
+        localStorage.setItem(getWsStorageKey(state.workspaceId), JSON.stringify(payload));
+        localStorage.setItem('klarin_active_ws_id', state.workspaceId);
       } catch (e) {}
     }
 
     function loadLocalWs(wsId) {
-      const cleanId = String(wsId || '').trim();
-      const curEmail = (state.user && !state.user.isGuest && state.user.email ? state.user.email : '').trim().toLowerCase();
+      const cleanId = String(wsId || 'Maximum-Event').trim() || 'Maximum-Event';
+      const curEmail = (state.user && !state.user.isGuest && state.user.email ? state.user.email : '').toLowerCase();
       const curName = (state.user && !state.user.isGuest && state.user.displayName ? state.user.displayName : '').trim();
       try {
         const raw = localStorage.getItem(getWsStorageKey(cleanId));
@@ -1773,11 +1453,11 @@
         }
         const parsed = JSON.parse(raw);
         const delSet = new Set(parsed.deletedProjectIds || []);
-        const filtered = (parsed.projects || []).filter((p) => p && p.id && !delSet.has(p.id));
+        const filtered = (parsed.projects || []).filter((p) => !delSet.has(p.id));
         const activeId = filtered.some((p) => p.id === parsed.activeProjectId)
           ? parsed.activeProjectId
           : (filtered[0] ? filtered[0].id : null);
-        const ownerEm = String(parsed.originalOwnerEmail || curEmail || '').toLowerCase();
+        const ownerEm = parsed.originalOwnerEmail || curEmail;
 
         return {
           workspaceId: cleanId,
@@ -1803,7 +1483,7 @@
           projects: [],
           activeProjectId: null,
           deletedProjectIds: [],
-          members: [],
+          members: normalizeMembersForWs(state.members, cleanId, curEmail),
           pendingAcc: [],
           approvedEmails: curEmail ? [curEmail] : [],
           notif: { enabled: true, sound: true, vibrate: true, mute: false, push: false },
@@ -1864,13 +1544,12 @@
 
     function isOriginalOwner() {
       if (!state.user || state.user.isGuest) return false;
-      const em = (state.user.email || '').trim().toLowerCase();
-      const ownerEm = (state.originalOwnerEmail || '').trim().toLowerCase();
+      const em = (state.user.email || '').toLowerCase();
+      const ownerEm = (state.originalOwnerEmail || '').toLowerCase();
       return Boolean(em && ownerEm && em === ownerEm);
     }
 
     function getActiveProject() {
-      if (!Array.isArray(state.projects) || state.projects.length === 0) return null;
       return state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0] || null;
     }
 
@@ -1901,8 +1580,7 @@
       });
 
       tasks.forEach((item) => {
-        const picName = (item.pic || '').trim();
-        if (!picName) return;
+        const picName = (item.pic || 'Belum Ditentukan').trim() || 'Belum Ditentukan';
         if (!map.has(picName)) {
           map.set(picName, {
             pic: picName,
@@ -1987,22 +1665,14 @@
 
     function renderScreen2() {
       const owner = isOriginalOwner();
-      const hasUser = Boolean(state.user);
-      const isGuest = Boolean(state.user && state.user.isGuest);
-      const name = hasUser
-        ? (state.user.displayName || (isGuest ? t('guestRoleName') : (state.user.email || '').split('@')[0] || 'Akun'))
-        : t('unauthenticatedName');
-      const email = hasUser
-        ? (state.user.email || (isGuest ? t('guestEmail') : '-'))
-        : t('unauthenticatedEmail');
-      const initials = hasUser
-        ? (name
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((w) => w[0].toUpperCase())
-            .join('') || 'AK')
-        : '—';
+      const name = (state.user && state.user.displayName) || t('defaultGuestName');
+      const email = (state.user && state.user.email) || '-';
+      const initials = name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0].toUpperCase())
+        .join('') || 'KL';
 
       const setTxt = (id, val) => {
         const el = document.getElementById(id);
@@ -2010,17 +1680,13 @@
       };
 
       setTxt('s2-avatar', initials);
-      setTxt('s2-user-greeting', hasUser ? t('greetingUser', name) : name);
+      setTxt('s2-user-greeting', t('greetingUser', name));
       setTxt('s2-user-email', email);
-      setTxt(
-        's2-auth-badge',
-        !hasUser ? t('badgeUnauthenticated') : isGuest ? t('badgeGuest') : t('badgeGoogle')
-      );
+      setTxt('s2-auth-badge', state.user && !state.user.isGuest ? t('badgeGoogle') : t('badgeGuest'));
       setTxt('s2-cloud-status', state.firestoreConnected ? t('cloudLive') : t('cloudReady'));
 
-      const activeWsTitle = state.joinedWorkspace && state.workspaceId ? state.workspaceId : t('wsNotJoinedTitle');
-      setTxt('s2-ws-active-title', activeWsTitle);
-      setTxt('s2-ws-id-caption', t('wsIdCaption', state.joinedWorkspace ? state.workspaceId : ''));
+      setTxt('s2-ws-active-title', state.workspaceId);
+      setTxt('s2-ws-id-caption', t('wsIdCaption', state.workspaceId));
       setTxt('s2-role-badge', owner ? t('roleOwner') : t('roleMember'));
 
       const bellBadge = document.getElementById('s2-notif-badge');
@@ -2035,21 +1701,18 @@
 
       const wsStatus = document.getElementById('s2-ws-status');
       if (wsStatus) {
-        wsStatus.innerHTML = state.joinedWorkspace && state.workspaceId
+        wsStatus.innerHTML = state.joinedWorkspace
           ? `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${escapeHtml(t('wsConnected'))}</span>`
           : `<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>${escapeHtml(t('wsDisconnected'))}</span>`;
       }
 
       const wsInput = document.getElementById('s2-ws-input');
       if (wsInput && document.activeElement !== wsInput) {
-        wsInput.value = state.workspaceId || '';
+        wsInput.value = state.workspaceId;
       }
 
-      // Metrik ruang kerja: Project, Tugas, Anggota
       const wsStats = calcWorkspaceStats(state.projects);
-      const wsMembers = state.joinedWorkspace && state.workspaceId
-        ? normalizeMembersForWs(state.members, state.workspaceId, state.originalOwnerEmail)
-        : [];
+      const wsMembers = normalizeMembersForWs(state.members, state.workspaceId, state.originalOwnerEmail);
       setTxt('s2-ws-prog-pct', `${wsStats.percent}%`);
       const progBar = document.getElementById('s2-ws-prog-bar');
       if (progBar) progBar.style.width = `${wsStats.percent}%`;
@@ -2058,7 +1721,6 @@
       setTxt('s2-stat-tasks', String(wsStats.total));
       setTxt('s2-stat-members', String(wsMembers.length));
 
-      // Strip avatar anggota + tombol Lihat Semua
       setTxt('s2-members-label', t('membersCount', wsMembers.length));
       setTxt('btn-toggle-members', state.membersExpanded ? t('btnHideAll') : t('btnSeeAll'));
 
@@ -2143,7 +1805,7 @@
 
       const accMenus = document.getElementById('s2-account-menus');
       if (accMenus) {
-        if (!state.user || state.user.isGuest || !state.user.email) {
+        if (!state.user || state.user.isGuest) {
           accMenus.classList.add('hidden');
         } else {
           accMenus.classList.remove('hidden');
@@ -2206,7 +1868,6 @@
         }
       }
 
-      // Toggle utama Notifikasi Progres
       const masterBtn = document.getElementById('btn-notif-master-toggle');
       const thumbEl = document.getElementById('s2-notif-switch-thumb');
       if (masterBtn && thumbEl) {
@@ -2220,7 +1881,6 @@
           : 'w-6 h-6 rounded-full bg-white shadow transform translate-x-0 transition';
       }
 
-      // Tombol notifikasi: warna aktif tegas hanya ketika ON, netral solid saat OFF
       const soundBtn = document.getElementById('btn-notif-sound');
       if (soundBtn) {
         soundBtn.textContent = state.notif.sound ? t('soundOn') : t('soundOff');
@@ -2255,16 +1915,12 @@
 
     function renderScreen3() {
       const subEl = document.getElementById('s3-ws-subtitle');
-      if (subEl) subEl.textContent = state.joinedWorkspace && state.workspaceId ? state.workspaceId : t('wsNotJoinedTitle');
+      if (subEl) subEl.textContent = state.workspaceId;
 
       const q = (state.s3Search || '').trim().toLowerCase();
       const activeProj = getActiveProject();
       const activeCardEl = document.getElementById('s3-active-card');
       const areaHeadingEl = document.getElementById('s3-area-heading');
-      const delActiveBtn = document.getElementById('btn-s3-delete-active');
-      if (delActiveBtn) {
-        delActiveBtn.classList.toggle('hidden', !activeProj);
-      }
 
       if (activeCardEl) {
         if (!activeProj) {
@@ -2284,7 +1940,7 @@
               <div class="flex items-center justify-between gap-3">
                 <div class="min-w-0">
                   <h4 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(activeProj.title)}</h4>
-                  <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(activeProj.venue)} • ${escapeHtml(dateShort)}</p>
+                  <p class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(activeProj.venue)}${dateShort ? ` • ${escapeHtml(dateShort)}` : ''}</p>
                   <p class="text-xs font-extrabold text-slate-800 mt-1.5">${escapeHtml(t('doneOfTotalPct', st.done, st.total, st.percent))}</p>
                 </div>
                 <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
@@ -2301,11 +1957,11 @@
               <div class="grid grid-cols-2 gap-2 pt-1">
                 <div>
                   <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('startDateLbl'))}</label>
-                  <input type="date" data-s-date value="${escapeAttr(activeProj.startDate || '2026-12-20')}" class="s3-cal-input w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold" />
+                  <input type="date" data-s-date value="${escapeAttr(activeProj.startDate || '')}" class="s3-cal-input w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-bold text-slate-500 mb-0.5">${escapeHtml(t('endDateLbl'))}</label>
-                  <input type="date" data-e-date value="${escapeAttr(activeProj.endDate || '2026-12-25')}" class="s3-cal-input w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold" />
+                  <input type="date" data-e-date value="${escapeAttr(activeProj.endDate || '')}" class="s3-cal-input w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold" />
                 </div>
               </div>
             </div>
@@ -2390,17 +2046,15 @@
 
       const areaListEl = document.getElementById('s3-area-list');
       if (areaListEl) {
-        const areas = activeProj
-          ? calcAreas(activeProj).filter((a) => {
-              if (!q) return true;
-              const hasMatchingTask = (activeProj.tasks || []).some(
-                (tk) =>
-                  ((tk.area || 'Umum').trim() || 'Umum') === a.name &&
-                  (String(tk.name || '').toLowerCase().includes(q) || String(tk.pic || '').toLowerCase().includes(q))
-              );
-              return a.name.toLowerCase().includes(q) || hasMatchingTask;
-            })
-          : [];
+        const areas = calcAreas(activeProj).filter((a) => {
+          if (!q || !activeProj) return true;
+          const hasMatchingTask = (activeProj.tasks || []).some(
+            (tk) =>
+              ((tk.area || 'Umum').trim() || 'Umum') === a.name &&
+              (String(tk.name || '').toLowerCase().includes(q) || String(tk.pic || '').toLowerCase().includes(q))
+          );
+          return a.name.toLowerCase().includes(q) || hasMatchingTask;
+        });
 
         if (areas.length === 0) {
           areaListEl.innerHTML = `<p class="text-xs text-slate-400">${escapeHtml(t('noAreas'))}</p>`;
@@ -2443,21 +2097,17 @@
       const taskListEl = document.getElementById('s4-task-list');
 
       if (!proj) {
-        if (subEl) subEl.textContent = t('s4NoProjectTitle');
-        if (titleEl) titleEl.textContent = t('s4NoProjectTitle');
-        if (venueDateEl) venueDateEl.textContent = t('s4NoProjectMeta');
+        if (subEl) subEl.textContent = '-';
+        if (titleEl) titleEl.textContent = t('noActiveProject');
+        if (venueDateEl) venueDateEl.textContent = '-';
         if (sumEl) sumEl.textContent = t('doneOfTotalSummary', 0, 0, 0);
         if (ringText) ringText.textContent = '0%';
         if (ringCircle) ringCircle.setAttribute('stroke-dashoffset', '125.66');
         if (areaCardsEl) areaCardsEl.innerHTML = `<p class="text-xs text-slate-400">${escapeHtml(t('noAreas'))}</p>`;
         document.querySelectorAll('.s4-status-btn').forEach((btn) => {
           const key = btn.getAttribute('data-s4-status');
-          const active = key === state.s4StatusFilter;
           const lbl = key === 'Semua' ? (state.lang === 'en' ? 'All' : 'Semua') : getStatusLabel(key);
           btn.textContent = `${lbl} (0)`;
-          btn.className = active
-            ? 's4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-extrabold bg-[#0F223D] text-white leading-tight text-center transition'
-            : 's4-status-btn min-h-[44px] min-w-0 px-1 py-2 rounded-xl text-[10px] font-bold bg-white text-slate-700 border border-slate-200 leading-tight text-center transition';
         });
         if (taskListEl) {
           taskListEl.innerHTML = `<div class="bg-white rounded-2xl p-5 text-center border border-slate-200 text-xs font-semibold text-slate-500">${escapeHtml(t('noFilteredTasks'))}</div>`;
@@ -2468,10 +2118,11 @@
       const tasks = Array.isArray(proj.tasks) ? proj.tasks : [];
       const st = calcStats(tasks);
       const areas = calcAreas(proj);
+      const dateShort = formatDateShort(proj.startDate, proj.endDate);
 
       if (subEl) subEl.textContent = proj.title;
       if (titleEl) titleEl.textContent = proj.title;
-      if (venueDateEl) venueDateEl.textContent = `${proj.venue} • ${formatDateShort(proj.startDate, proj.endDate)}`;
+      if (venueDateEl) venueDateEl.textContent = `${proj.venue}${dateShort ? ` • ${dateShort}` : ''}`;
       if (sumEl) sumEl.textContent = t('doneOfTotalSummary', st.done, st.total, st.percent);
       if (ringText) ringText.textContent = `${st.percent}%`;
       if (ringCircle) {
@@ -2643,6 +2294,9 @@
     function renderScreen5() {
       const subEl = document.getElementById('s5-ws-subtitle');
       const listEl = document.getElementById('s5-pic-list');
+      if (subEl) subEl.textContent = state.workspaceId;
+
+      const proj = getActiveProject();
       const projTitleEl = document.getElementById('s5-proj-title');
       const projDateEl = document.getElementById('s5-proj-date');
       const projMetaEl = document.getElementById('s5-proj-meta');
@@ -2650,27 +2304,24 @@
       const ringText = document.getElementById('s5-ring-text');
       const picCountBadge = document.getElementById('s5-pic-count-badge');
 
-      if (subEl) subEl.textContent = state.joinedWorkspace && state.workspaceId ? state.workspaceId : t('wsNotJoinedTitle');
-      if (!listEl) return;
-
-      const proj = getActiveProject();
       if (!proj) {
-        if (projTitleEl) projTitleEl.textContent = t('s4NoProjectTitle');
+        if (projTitleEl) projTitleEl.textContent = t('noActiveProject');
         if (projDateEl) projDateEl.textContent = '-';
         if (projMetaEl) projMetaEl.textContent = t('s5ProjMeta', 0, 0);
         if (ringText) ringText.textContent = '0%';
         if (ringCircle) ringCircle.setAttribute('stroke-dashoffset', '125.66');
         if (picCountBadge) picCountBadge.textContent = t('s5PicCount', 0);
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-5 text-center border border-slate-200 text-xs font-semibold text-slate-500">${escapeHtml(t('noActiveProject'))}</div>`;
+        if (listEl) listEl.innerHTML = '';
         return;
       }
+      if (!listEl) return;
 
       const st = calcStats(proj.tasks);
       const areas = calcAreas(proj);
       const pics = calcPics(proj);
 
       if (projTitleEl) projTitleEl.textContent = `${proj.title} • ${proj.venue}`;
-      if (projDateEl) projDateEl.textContent = formatDateLong(proj.startDate, proj.endDate);
+      if (projDateEl) projDateEl.textContent = formatDateLong(proj.startDate, proj.endDate) || '-';
       if (projMetaEl) projMetaEl.textContent = t('s5ProjMeta', pics.length, areas.length);
       if (ringText) ringText.textContent = `${st.percent}%`;
       if (ringCircle) {
@@ -2678,11 +2329,6 @@
         ringCircle.setAttribute('stroke-dashoffset', String(circumference * (1 - st.percent / 100)));
       }
       if (picCountBadge) picCountBadge.textContent = t('s5PicCount', pics.length);
-
-      if (pics.length === 0) {
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-5 text-center border border-slate-200 text-xs font-semibold text-slate-500">${escapeHtml(t('noPicTasks'))}</div>`;
-        return;
-      }
 
       listEl.innerHTML = pics
         .map((entry) => {
@@ -2795,10 +2441,7 @@
         state.deletedProjectIds.push(projId);
       }
       state.projects = state.projects.filter((p) => p.id !== projId);
-
-      if (!state.projects.some((p) => p.id === state.activeProjectId)) {
-        state.activeProjectId = state.projects[0] ? state.projects[0].id : null;
-      }
+      state.activeProjectId = state.projects.length > 0 ? state.projects[0].id : null;
 
       saveLocalWs();
       deleteProjectCloudDoc(projId);
@@ -2807,8 +2450,7 @@
     }
 
     function ensureCurrentUserInMembers(wsId, ownerEmail) {
-      const cleanWs = String(wsId || '').trim();
-      if (!cleanWs) return;
+      const cleanWs = String(wsId || 'Maximum-Event').trim() || 'Maximum-Event';
       const rawName = (state.user && state.user.displayName ? state.user.displayName : '').trim();
       const rawEmail = (state.user && state.user.email ? state.user.email : '').trim().toLowerCase();
       const isRealAccount = Boolean(state.user && !state.user.isGuest && rawEmail);
@@ -2845,7 +2487,7 @@
         showToast(t('toastNoWs'), 'warn');
         return;
       }
-      if (state.joinedWorkspace && state.workspaceId) {
+      if (state.joinedWorkspace) {
         saveLocalWs();
       }
       state.workspaceId = cleanId;
@@ -2877,7 +2519,7 @@
             const mergedDel = Array.from(new Set([...(state.deletedProjectIds || []), ...(cData.deletedProjectIds || [])]));
             state.deletedProjectIds = mergedDel;
             if (Array.isArray(cData.projects)) {
-              const cleanProj = cData.projects.filter((p) => p && p.id && !mergedDel.includes(p.id));
+              const cleanProj = cData.projects.filter((p) => !mergedDel.includes(p.id));
               state.projects = cleanProj;
               state.activeProjectId = cleanProj.some((p) => p.id === cData.activeProjectId)
                 ? cData.activeProjectId
@@ -2885,7 +2527,7 @@
             }
           } else {
             isNewCloudRoom = true;
-            const curEmail = (state.user && !state.user.isGuest && state.user.email ? state.user.email : '').trim().toLowerCase();
+            const curEmail = (state.user && !state.user.isGuest && state.user.email ? state.user.email : '').toLowerCase();
             if (curEmail) {
               state.originalOwnerEmail = curEmail;
             }
@@ -2893,7 +2535,7 @@
         } catch (e) {}
       }
 
-      const curEmail = (state.user && !state.user.isGuest && state.user.email ? state.user.email : '').trim().toLowerCase();
+      const curEmail = (state.user && state.user.email ? state.user.email : '').toLowerCase();
       const amOwner = isOriginalOwner();
       ensureCurrentUserInMembers(cleanId, state.originalOwnerEmail);
 
@@ -2931,29 +2573,25 @@
         if (idInp) idInp.value = (cur && cur.id) || '';
         if (nameInp) nameInp.value = (cur && cur.title) || '';
         if (venueInp) venueInp.value = (cur && cur.venue) || '';
-        if (startInp) startInp.value = (cur && cur.startDate) || '2026-12-20';
-        if (endInp) endInp.value = (cur && cur.endDate) || '2026-12-25';
+        if (startInp) startInp.value = (cur && cur.startDate) || '';
+        if (endInp) endInp.value = (cur && cur.endDate) || '';
       } else {
         if (titleEl) titleEl.textContent = t('modalProjNew');
         if (idInp) idInp.value = '';
         if (nameInp) nameInp.value = '';
         if (venueInp) venueInp.value = '';
-        if (startInp) startInp.value = '2026-12-20';
-        if (endInp) endInp.value = '2026-12-25';
+        if (startInp) startInp.value = '';
+        if (endInp) endInp.value = '';
       }
 
       if (prevEl && startInp && endInp) {
-        prevEl.textContent = `📅 ${formatDateShort(startInp.value, endInp.value)}`;
+        const formatted = formatDateShort(startInp.value, endInp.value);
+        prevEl.textContent = formatted ? `📅 ${formatted}` : '📅';
       }
       if (modal) modal.classList.remove('hidden');
     }
 
     function openTaskModal(taskId = null) {
-      const proj = getActiveProject();
-      if (!proj) {
-        openProjectModal(false);
-        return;
-      }
       const modal = document.getElementById('modal-task');
       const titleEl = document.getElementById('modal-task-title');
       const idInp = document.getElementById('task-edit-id');
@@ -2964,7 +2602,8 @@
       const noteInp = document.getElementById('task-note');
       const wcEl = document.getElementById('task-modal-wc');
 
-      const existing = taskId && Array.isArray(proj.tasks)
+      const proj = getActiveProject();
+      const existing = taskId && proj && Array.isArray(proj.tasks)
         ? proj.tasks.find((itemTask) => itemTask.id === taskId)
         : null;
 
@@ -3008,7 +2647,6 @@
       if (modal) modal.classList.remove('hidden');
     }
 
-    // Format laporan WhatsApp berurutan: Status/Notif | Area | Task | Note | PIC
     function formatWaReport() {
       const proj = getActiveProject();
       if (!proj) return '';
@@ -3016,8 +2654,8 @@
       const dateShort = formatDateShort(proj.startDate, proj.endDate);
 
       const lines = [
-        `*${t('waTitlePrefix')} • ${proj.title}* (${state.workspaceId || '-'})`,
-        `${t('waVenueLabel')}: ${proj.venue} • ${dateShort}`,
+        `*${t('waTitlePrefix')} • ${proj.title}* (${state.workspaceId})`,
+        `${t('waVenueLabel')}: ${proj.venue}${dateShort ? ` • ${dateShort}` : ''}`,
         `${t('waProgressLabel')}: *${st.done}/${st.total} ${t('waProgressSuffix')} (${st.percent}%)*`,
         '',
       ];
@@ -3041,7 +2679,6 @@
 
     async function copyWaReport() {
       const text = formatWaReport();
-      if (!text) return;
       try {
         await navigator.clipboard.writeText(text);
         showToast(t('toastWaCopied'), 'success');
@@ -3074,11 +2711,7 @@
                 isGuest: false,
               };
               showDomainHelper('');
-              if (state.joinedWorkspace && state.workspaceId) {
-                await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
-              } else {
-                renderAll();
-              }
+              await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
             }
           })
           .catch(() => {});
@@ -3091,17 +2724,11 @@
               isGuest: false,
             };
             showDomainHelper('');
-            if (state.joinedWorkspace && state.workspaceId) {
-              await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
-            } else {
-              renderAll();
-            }
+            await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
           }
         });
 
-        if (state.joinedWorkspace && state.workspaceId) {
-          subscribeWsCloud();
-        }
+        subscribeWsCloud();
       } catch (e) {
         state.firestoreConnected = false;
       }
@@ -3157,7 +2784,7 @@
             }
 
             if (Array.isArray(data.projects)) {
-              const clean = data.projects.filter((p) => p && p.id && !mergedDeleted.includes(p.id));
+              const clean = data.projects.filter((p) => !mergedDeleted.includes(p.id));
               state.projects = clean;
               if (!state.projects.some((p) => p.id === state.activeProjectId)) {
                 state.activeProjectId =
@@ -3239,7 +2866,7 @@
 
     async function deleteProjectCloudDoc(projId) {
       const fb = window.__KLARIN_FIREBASE__;
-      if (!fb || !dbInstance || !projId || !state.workspaceId) return;
+      if (!fb || !dbInstance || !projId) return;
       try {
         await syncWsToCloud();
         const subRef = fb.doc(dbInstance, 'klarin_workspaces', state.workspaceId, 'projects', projId);
@@ -3335,9 +2962,7 @@
               isGuest: false,
             };
             showDomainHelper('');
-            if (state.joinedWorkspace && state.workspaceId) {
-              await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
-            }
+            await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
             switchScreen(2);
             showToast(t('toastGoogle'), 'success');
             return;
@@ -3352,45 +2977,26 @@
               } catch (e2) {}
             }
             if (code === 'auth/unauthorized-domain') {
-              showDomainHelper(`Domain "${hostNow}" is not in Firebase Authorized domains. Enter your name/email above or use Guest mode.`);
+              showDomainHelper(`Domain "${hostNow}" is not in Firebase Authorized domains. Check "${state.firebaseConfig.authDomain}" or use Guest mode.`);
             } else {
-              showDomainHelper(`Google Auth (${hostNow}): ${(err && err.message) || 'Enter name/email or use Guest mode'}.`);
+              showDomainHelper(`Google Auth (${hostNow}): ${(err && err.message) || 'Gunakan mode Tamu jika belum terhubung'}.`);
             }
+            return;
           }
         }
 
-        const manualName = (((document.getElementById('s1-manual-name') && document.getElementById('s1-manual-name').value) || '').trim());
-        const manualEmail = (((document.getElementById('s1-manual-email') && document.getElementById('s1-manual-email').value) || '').trim().toLowerCase());
-        if (manualEmail || manualName) {
-          state.user = {
-            displayName: manualName || (manualEmail ? manualEmail.split('@')[0] : 'Anggota'),
-            email: manualEmail || '',
-            isGuest: false,
-          };
-          showDomainHelper('');
-          if (state.joinedWorkspace && state.workspaceId) {
-            await enterWorkspaceFlow(state.workspaceId, { silentToast: true });
-          }
-          switchScreen(2);
-          showToast(t('toastGoogle'), 'success');
-          return;
-        }
-
-        showDomainHelper('Masukkan nama/email Anda pada kolom di atas atau klik "Masuk sebagai Tamu →".');
+        showDomainHelper('Firebase Auth belum siap. Gunakan mode Tamu atau periksa Setting Cloud.');
       });
 
       document.getElementById('btn-guest-enter')?.addEventListener('click', () => {
         showDomainHelper('');
-        const manualName = (((document.getElementById('s1-manual-name') && document.getElementById('s1-manual-name').value) || '').trim());
         state.user = {
-          displayName: manualName || t('guestRoleName'),
-          email: t('guestEmail'),
+          displayName: t('guestRoleName'),
+          email: '',
           isGuest: true,
         };
-        if (state.joinedWorkspace && state.workspaceId) {
-          ensureCurrentUserInMembers(state.workspaceId, state.originalOwnerEmail);
-          saveLocalWs();
-        }
+        ensureCurrentUserInMembers(state.workspaceId, state.originalOwnerEmail);
+        saveLocalWs();
         switchScreen(2);
         showToast(t('toastGuest'), 'info');
       });
@@ -3400,18 +3006,7 @@
         if (fb && authInstance) {
           await fb.signOut(authInstance).catch(() => {});
         }
-        if (typeof unsubscribeSnapshot === 'function') {
-          unsubscribeSnapshot();
-          unsubscribeSnapshot = null;
-        }
         state.user = null;
-        state.joinedWorkspace = false;
-        state.workspaceId = '';
-        state.originalOwnerEmail = '';
-        state.projects = [];
-        state.activeProjectId = null;
-        state.deletedProjectIds = [];
-        state.members = [];
         switchScreen(1);
         showToast(t('toastLogout'), 'info');
       });
@@ -3434,8 +3029,8 @@
 
       document.getElementById('btn-hapus-ws-akun')?.addEventListener('click', () => {
         const inp = document.getElementById('s2-ws-input');
-        const target = ((inp && inp.value && inp.value.trim()) || state.workspaceId || '').trim();
-        if (target) removeWorkspaceFromThisAccountOnly(target);
+        const target = (inp && inp.value && inp.value.trim()) || state.workspaceId;
+        removeWorkspaceFromThisAccountOnly(target);
       });
 
       document.getElementById('btn-toggle-members')?.addEventListener('click', () => {
@@ -3515,7 +3110,10 @@
         const sInp = document.getElementById('proj-start-date');
         const eInp = document.getElementById('proj-end-date');
         const prev = document.getElementById('proj-date-preview');
-        if (prev && sInp && eInp) prev.textContent = `📅 ${formatDateShort(sInp.value, eInp.value)}`;
+        if (prev && sInp && eInp) {
+          const formatted = formatDateShort(sInp.value, eInp.value);
+          prev.textContent = formatted ? `📅 ${formatted}` : '📅';
+        }
       };
       document.getElementById('proj-start-date')?.addEventListener('change', refreshDatePrev);
       document.getElementById('proj-end-date')?.addEventListener('change', refreshDatePrev);
@@ -3525,199 +3123,7 @@
         const editId = (document.getElementById('proj-edit-id') && document.getElementById('proj-edit-id').value) || '';
         const title = ((document.getElementById('proj-title') && document.getElementById('proj-title').value) || '').trim();
         const venue = ((document.getElementById('proj-venue') && document.getElementById('proj-venue').value) || '').trim();
-        const startDate = (document.getElementById('proj-start-date') && document.getElementById('proj-start-date').value) || '2026-12-20';
-        const endDate = (document.getElementById('proj-end-date') && document.getElementById('proj-end-date').value) || '2026-12-25';
+        const startDate = (document.getElementById('proj-start-date') && document.getElementById('proj-start-date').value) || '';
+        const endDate = (document.getElementById('proj-end-date') && document.getElementById('proj-end-date').value) || '';
         const dateRangeText = formatDateShort(startDate, endDate);
-        const dateRangeLong = formatDateLong(startDate, endDate);
-        if (!title || !venue) return;
-
-        if (editId) {
-          const found = state.projects.find((p) => p.id === editId);
-          if (found) {
-            found.title = title;
-            found.venue = venue;
-            found.startDate = startDate;
-            found.endDate = endDate;
-            found.dateRangeText = dateRangeText;
-            found.dateRangeLong = dateRangeLong;
-            state.activeProjectId = found.id;
-            notifyWorkspaceUpdate(t('toastProjUpdated'), false);
-          }
-        } else {
-          const newProj = {
-            id: `proj-${Date.now()}`,
-            title,
-            venue,
-            startDate,
-            endDate,
-            dateRangeText,
-            dateRangeLong,
-            picProfiles: [],
-            tasks: [],
-          };
-          state.projects.push(newProj);
-          state.activeProjectId = newProj.id;
-          notifyWorkspaceUpdate(t('toastProjCreated'), false);
-        }
-
-        document.getElementById('modal-project')?.classList.add('hidden');
-        saveLocalWs();
-        syncWsToCloud();
-        renderAll();
-      });
-
-      document.getElementById('btn-s4-add-task')?.addEventListener('click', () => openTaskModal(null));
-      document.getElementById('btn-s4-reset-area')?.addEventListener('click', () => {
-        state.s4AreaFilter = 'Semua Area';
-        renderScreen4();
-      });
-
-      document.getElementById('s4-search-input')?.addEventListener('input', (e) => {
-        state.s4Search = e.target.value || '';
-        renderScreen4();
-      });
-
-      document.querySelectorAll('.s4-status-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.s4StatusFilter = btn.getAttribute('data-s4-status') || 'Semua';
-          renderScreen4();
-        });
-      });
-
-      document.getElementById('btn-close-task-modal')?.addEventListener('click', () => {
-        document.getElementById('modal-task')?.classList.add('hidden');
-      });
-
-      document.getElementById('task-note')?.addEventListener('input', (e) => {
-        const cl = clampNoteWords(e.target.value);
-        if (e.target.value !== cl.text) e.target.value = cl.text;
-        const wc = document.getElementById('task-modal-wc');
-        if (wc) wc.textContent = t('wordCount', cl.count, MAX_NOTE_WORDS);
-      });
-
-      document.getElementById('task-form')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const proj = getActiveProject();
-        if (!proj) return;
-        const editId = (document.getElementById('task-edit-id') && document.getElementById('task-edit-id').value) || '';
-        const area = (((document.getElementById('task-area') && document.getElementById('task-area').value) || 'Umum').trim()) || 'Umum';
-        const name = (((document.getElementById('task-name') && document.getElementById('task-name').value) || '').trim());
-        const pic = (((document.getElementById('task-pic') && document.getElementById('task-pic').value) || '').trim());
-        const status = (document.getElementById('task-status') && document.getElementById('task-status').value) || 'Belum Mulai';
-        const note = clampNoteWords((document.getElementById('task-note') && document.getElementById('task-note').value) || '').text;
-        if (!name) return;
-
-        if (editId) {
-          const item = proj.tasks.find((itemTask) => itemTask.id === editId);
-          if (item) {
-            item.area = area;
-            item.name = name;
-            item.pic = pic;
-            item.status = status;
-            item.note = note;
-          }
-        } else {
-          proj.tasks.push({
-            id: `task-${Date.now()}`,
-            area,
-            name,
-            pic,
-            role: 'Tim Event',
-            status,
-            note,
-          });
-        }
-
-        const after = calcStats(proj.tasks);
-        document.getElementById('modal-task')?.classList.add('hidden');
-        saveLocalWs();
-        syncWsToCloud();
-        renderAll();
-        notifyWorkspaceUpdate(t('toastProgressUp', proj.title, after.percent, after.done, after.total), false);
-      });
-
-      document.getElementById('btn-s5-add-pic')?.addEventListener('click', () => {
-        if (!getActiveProject()) {
-          openProjectModal(false);
-          return;
-        }
-        openPicModal('', '', '');
-      });
-
-      document.getElementById('btn-close-pic-modal')?.addEventListener('click', () => {
-        document.getElementById('modal-pic')?.classList.add('hidden');
-      });
-
-      document.getElementById('pic-form')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const proj = getActiveProject();
-        if (!proj) return;
-        const origName = (((document.getElementById('pic-orig-name') && document.getElementById('pic-orig-name').value) || '').trim());
-        const newName = (((document.getElementById('pic-name') && document.getElementById('pic-name').value) || '').trim());
-        const newRole = (((document.getElementById('pic-role') && document.getElementById('pic-role').value) || 'Tim Event').trim()) || 'Tim Event';
-        const newArea = (((document.getElementById('pic-area') && document.getElementById('pic-area').value) || 'Umum').trim()) || 'Umum';
-        if (!newName) return;
-
-        if (!Array.isArray(proj.picProfiles)) proj.picProfiles = [];
-        if (origName) {
-          const idx = proj.picProfiles.findIndex((p) => p.name === origName);
-          if (idx >= 0) proj.picProfiles[idx] = { name: newName, role: newRole, area: newArea };
-          else proj.picProfiles.push({ name: newName, role: newRole, area: newArea });
-          (proj.tasks || []).forEach((itemTask) => {
-            if (itemTask.pic === origName) {
-              itemTask.pic = newName;
-              itemTask.role = newRole;
-            }
-          });
-        } else {
-          if (!proj.picProfiles.some((p) => p.name === newName)) {
-            proj.picProfiles.push({ name: newName, role: newRole, area: newArea });
-          }
-        }
-
-        document.getElementById('modal-pic')?.classList.add('hidden');
-        saveLocalWs();
-        syncWsToCloud();
-        renderAll();
-        notifyWorkspaceUpdate(t('toastPicSaved'), false);
-      });
-
-      document.getElementById('btn-copy-wa-s5')?.addEventListener('click', () => {
-        copyWaReport();
-      });
-    }
-
-    window.__onKlarinFirebaseReady = function () {
-      initFirebase();
-    };
-
-    document.addEventListener('DOMContentLoaded', () => {
-      try {
-        const savedLang = localStorage.getItem('klarin_lang');
-        if (savedLang === 'id' || savedLang === 'en') {
-          state.lang = savedLang;
-        }
-
-        // Mulai dari sesi kosong tanpa akun pribadi bawaan atau workspace auto-join
-        state.user = null;
-        state.joinedWorkspace = false;
-        state.workspaceId = '';
-        state.originalOwnerEmail = '';
-        state.projects = buildDefaultProjects();
-        state.activeProjectId = null;
-        state.deletedProjectIds = [];
-        state.members = [];
-
-        bindEvents();
-        switchScreen(1);
-
-        if (window.__KLARIN_FIREBASE__) {
-          initFirebase();
-        }
-      } catch (err) {
-        console.error('Initialization error:', err);
-      }
-    });
-  </script>
-</body>
-</html>
+        const dateRangeLong = formatDateLong(
